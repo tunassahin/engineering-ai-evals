@@ -1,0 +1,170 @@
+[
+  {
+    "id": "beam-01",
+    "variant": "original",
+    "image": "images/beam-01.png",
+    "prompt": "The figure shows a simply supported beam with a pin at A and a roller at B. Using only the loads and dimensions shown in the figure, find (1) the vertical reaction at B in kN and (2) the maximum bending moment in the beam in kN*m. Answer as two numbers.",
+    "answers": [
+      9.1667,
+      22.9167
+    ],
+    "units": [
+      "kN",
+      "kN*m"
+    ]
+  },
+  {
+    "id": "beam-02",
+    "variant": "original",
+    "image": "images/beam-02.png",
+    "prompt": "The figure shows a simply supported beam with a pin at A and a roller at B. Using only the loads and dimensions shown in the figure, find (1) the vertical reaction at B in kN and (2) the maximum bending moment in the beam in kN*m. Answer as two numbers.",
+    "answers": [
+      6.875,
+      10.3125
+    ],
+    "units": [
+      "kN",
+      "kN*m"
+    ]
+  },
+  {
+    "id": "beam-03",
+    "variant": "original",
+    "image": "images/beam-03.png",
+    "prompt": "The figure shows a simply supported beam with a pin at A and a roller at B. Using only the loads and dimensions shown in the figure, find (1) the vertical reaction at B in kN and (2) the maximum bending moment in the beam in kN*m. Answer as two numbers.",
+    "answers": [
+      6.0,
+      12.0
+    ],
+    "units": [
+      "kN",
+      "kN*m"
+    ]
+  },
+  {
+    "id": "beam-04",
+    "variant": "original",
+    "image": "images/beam-04.png",
+    "prompt": "The figure shows a simply supported beam with a pin at A and a roller at B. Using only the loads and dimensions shown in the figure, find (1) the vertical reaction at B in kN and (2) the maximum bending moment in the beam in kN*m. Answer as two numbers.",
+    "answers": [
+      4.625,
+      6.9375
+    ],
+    "units": [
+      "kN",
+      "kN*m"
+    ]
+  },
+  {
+    "id": "beam-05",
+    "variant": "original",
+    "image": "images/beam-05.png",
+    "prompt": "The figure shows a simply supported beam with a pin at A and a roller at B. Using only the loads and dimensions shown in the figure, find (1) the vertical reaction at B in kN and (2) the maximum bending moment in the beam in kN*m. Answer as two numbers.",
+    "answers": [
+      15.625,
+      13.125
+    ],
+    "units": [
+      "kN",
+      "kN*m"
+    ]
+  },
+  {
+    "id": "beam-06",
+    "variant": "original",
+    "image": "images/beam-06.png",
+    "prompt": "The figure shows a simply supported beam with a pin at A and a roller at B. Using only the loads and dimensions shown in the figure, find (1) the vertical reaction at B in kN and (2) the maximum bending moment in the beam in kN*m. Answer as two numbers.",
+    "answers": [
+      1.25,
+      7.5
+    ],
+    "units": [
+      "kN",
+      "kN*m"
+    ]
+  },
+  {
+    "id": "beam-01-perturbed",
+    "variant": "perturbed",
+    "image": "images/beam-01-perturbed.png",
+    "prompt": "The figure shows a simply supported beam with a pin at A and a roller at B. Using only the loads and dimensions shown in the figure, find (1) the vertical reaction at B in kN and (2) the maximum bending moment in the beam in kN*m. Answer as two numbers.",
+    "answers": [
+      17.75,
+      32.375
+    ],
+    "units": [
+      "kN",
+      "kN*m"
+    ]
+  },
+  {
+    "id": "beam-02-perturbed",
+    "variant": "perturbed",
+    "image": "images/beam-02-perturbed.png",
+    "prompt": "The figure shows a simply supported beam with a pin at A and a roller at B. Using only the loads and dimensions shown in the figure, find (1) the vertical reaction at B in kN and (2) the maximum bending moment in the beam in kN*m. Answer as two numbers.",
+    "answers": [
+      8.0,
+      12.0
+    ],
+    "units": [
+      "kN",
+      "kN*m"
+    ]
+  },
+  {
+    "id": "beam-03-perturbed",
+    "variant": "perturbed",
+    "image": "images/beam-03-perturbed.png",
+    "prompt": "The figure shows a simply supported beam with a pin at A and a roller at B. Using only the loads and dimensions shown in the figure, find (1) the vertical reaction at B in kN and (2) the maximum bending moment in the beam in kN*m. Answer as two numbers.",
+    "answers": [
+      13.125,
+      6.5625
+    ],
+    "units": [
+      "kN",
+      "kN*m"
+    ]
+  },
+  {
+    "id": "beam-04-perturbed",
+    "variant": "perturbed",
+    "image": "images/beam-04-perturbed.png",
+    "prompt": "The figure shows a simply supported beam with a pin at A and a roller at B. Using only the loads and dimensions shown in the figure, find (1) the vertical reaction at B in kN and (2) the maximum bending moment in the beam in kN*m. Answer as two numbers.",
+    "answers": [
+      14.375,
+      14.375
+    ],
+    "units": [
+      "kN",
+      "kN*m"
+    ]
+  },
+  {
+    "id": "beam-05-perturbed",
+    "variant": "perturbed",
+    "image": "images/beam-05-perturbed.png",
+    "prompt": "The figure shows a simply supported beam with a pin at A and a roller at B. Using only the loads and dimensions shown in the figure, find (1) the vertical reaction at B in kN and (2) the maximum bending moment in the beam in kN*m. Answer as two numbers.",
+    "answers": [
+      18.75,
+      22.5
+    ],
+    "units": [
+      "kN",
+      "kN*m"
+    ]
+  },
+  {
+    "id": "beam-06-perturbed",
+    "variant": "perturbed",
+    "image": "images/beam-06-perturbed.png",
+    "prompt": "The figure shows a simply supported beam with a pin at A and a roller at B. Using only the loads and dimensions shown in the figure, find (1) the vertical reaction at B in kN and (2) the maximum bending moment in the beam in kN*m. Answer as two numbers.",
+    "answers": [
+      1.875,
+      13.125
+    ],
+    "units": [
+      "kN",
+      "kN*m"
+    ]
+  }
+]
