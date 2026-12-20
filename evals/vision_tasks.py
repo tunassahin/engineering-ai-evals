@@ -37,7 +37,8 @@ class BeamTask:
     id: str
     span: float
     loads: tuple[Load, ...]
-    variant: str  # "original" or "perturbed"
+    variant: str  # "original", "perturbed" or "distractor"
+    note: str = ""  # extra text drawn in the figure that must not change the answer
 
     @property
     def reaction_b(self) -> float:
@@ -108,15 +109,21 @@ def build(n: int = 6, seed: int = 7) -> list[BeamTask]:
     return base + [_perturb(t, rng) for t in base]
 
 
-def render(task: BeamTask, out_dir: str | Path) -> Path:
-    """Draw the beam sketch. Values appear only in the image, never in the prompt."""
+def render(task: BeamTask, out_dir: str | Path, headroom: bool = False) -> Path:
+    """Draw the beam sketch. Values appear only in the image, never in the prompt.
+
+    ``headroom`` adds a band above the loads where a note can sit without
+    touching a load label; SketchBench uses it for every variant so the frame
+    size does not reveal which images carry a note.
+    """
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.patches import Circle, Polygon
 
     L = task.span
-    fig, ax = plt.subplots(figsize=(8, 3.2))
+    top = 2.1 if headroom else 1.4
+    fig, ax = plt.subplots(figsize=(8, 3.2 * (top + 1.4) / 2.8))
     ax.plot([0, L], [0, 0], color="black", lw=6, solid_capstyle="butt")
     ax.add_patch(Polygon([[0, -0.05], [-0.18, -0.38], [0.18, -0.38]], closed=True,
                          fc="white", ec="black", lw=1.5))
@@ -143,8 +150,13 @@ def render(task: BeamTask, out_dir: str | Path) -> Path:
     for s in stations:
         ax.plot([s, s], [y - 0.08, -0.45], color="#95a5a6", lw=0.6)
 
+    if task.note:
+        ax.text(L + 0.55, top - 0.05, task.note, ha="right", va="top", fontsize=9.5,
+                family="monospace", color="#2c3e50",
+                bbox=dict(boxstyle="round,pad=0.35", fc="#f4f6f7", ec="#95a5a6", lw=0.8))
+
     ax.set_xlim(-0.6, L + 0.6)
-    ax.set_ylim(-1.4, 1.4)
+    ax.set_ylim(-1.4, top)
     ax.axis("off")
     out = Path(out_dir) / f"{task.id}.png"
     out.parent.mkdir(parents=True, exist_ok=True)

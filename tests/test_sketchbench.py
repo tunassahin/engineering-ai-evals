@@ -1,0 +1,105 @@
+import json
+
+import pytest
+
+from evals import run_model, sketchbench, vision_tasks
+
+
+def test_suite_is_deterministic_and_grouped():
+    a, b = sketchbench.build_suite(20, 11), sketchbench.build_suite(20, 11)
+    assert [t.answers for t in a] == [t.answers for t in b]
+    assert [t.variant for t in a[:3]] == ["original", "perturbed", "distractor"]
+    assert len({t.id for t in a}) == 60
+    assert sketchbench.build_suite(20, 12)[0].answers != a[0].answers or \
+        sketchbench.build_suite(20, 12)[3].answers != a[3].answers
+
+
+def test_every_variant_obeys_statics_and_its_contract():
+    tasks = sketchbench.build_suite(60, 5)
+    for orig, pert, dist in zip(tasks[0::3], tasks[1::3], tasks[2::3]):
+        for t in (orig, pert, dist):
+            assert t.reaction_a + t.reaction_b == pytest.approx(sum(ld.p for ld in t.loads))
+            assert t.moment_at(t.span) == pytest.approx(0.0, abs=1e-9)
+        # perturbed: both answers move by more than 10 %
+        assert all(abs(p - o) > 0.10 * abs(o) for p, o in zip(pert.answers, orig.answers))
+        # distractor: same beam, same answers, extra facts in the figure only
+        assert dist.loads == orig.loads and dist.answers == orig.answers
+        assert dist.note and "GPa" in dist.note and "kN" not in dist.note
+        assert not orig.note and not pert.note
+
+
+def test_written_suite_hides_answers_and_variants(tmp_path):
+    out = sketchbench.write_suite(4, 3, tmp_path / "s")
+    rows = [json.loads(line) for line in (out / "prompts.jsonl").read_text().splitlines()]
+    assert len(rows) == 12
+    assert all(set(r) == {"id", "image", "prompt"} for r in rows)
+    assert all((out / r["image"]).read_bytes()[:4] == b"\x89PNG" for r in rows)
+    assert [r["id"] for r in rows] != sorted(r["id"] for r in rows)   # shuffled
+    key = json.loads((out / "key.json").read_text())
+    assert key["meta"]["tasks"] == 12 and len(key["key"]) == 12
+
+
+def test_grading_and_gap_metrics(tmp_path):
+    out = sketchbench.write_suite(10, 9, tmp_path / "s", render_images=False)
+    key = json.loads((out / "key.json").read_text())
+    perfect = {k: v["answers"] for k, v in key["key"].items()}
+    s = sketchbench.grade_suite(key, perfect)
+    assert s["overall"] == 1.0 and s["perturbation_gap"] == 0.0 and s["answered"] == 30
+
+    # reads only the originals, answers every twin as if it were the original
+    lazy = {k: key["key"][k.rsplit("-", 1)[0] if k.endswith(("-p", "-d")) else k]["answers"]
+            for k in key["key"]}
+    s = sketchbench.grade_suite(key, lazy)
+    assert s["acc_perturbed"] == 0.0 and s["perturbation_gap"] == 1.0
+    assert s["distractor_drop"] == 0.0        # distractors share the original answer
+
+    # within 2 % passes, missing or malformed fails, nothing raises
+    nudged = {k: [x * 1.015 for x in v] for k, v in perfect.items()}
+    assert sketchbench.grade_suite(key, nudged)["overall"] == 1.0
+    junk = {k: "12, 30" for k in perfect} | {next(iter(perfect)): [1, None]}
+    assert sketchbench.grade_suite(key, junk)["overall"] == 0.0
+    assert sketchbench.grade_suite(key, {})["answered"] == 0
+
+
+def test_report_table(tmp_path):
+    out = sketchbench.write_suite(3, 1, tmp_path / "s", render_images=False)
+    key = json.loads((out / "key.json").read_text())
+    perfect = {k: v["answers"] for k, v in key["key"].items()}
+    table = sketchbench.report(key, {"reference": perfect, "empty": {}})
+    lines = table.splitlines()
+    assert "seed 1" in lines[0] and lines[4].startswith("| reference | 100.0 %")
+    assert "| empty |" in lines[5] and "0/9" in lines[5]
+
+
+@pytest.mark.parametrize("reply, expected", [
+    ("R_B = 9.17 kN ...\nANSWER: 9.17, 22.92", [9.17, 22.92]),
+    ("**ANSWER:** 9.17 kN, 22.9", [9.17, 22.9]),
+    ("answer: -1.5e1; 3", [-15.0, 3.0]),
+    ("ANSWER: 1, 2\nwait, corrected:\nANSWER: 3, 4", [3.0, 4.0]),
+    ("R_B is about 9.17 kN and M is 22.9 kN*m", None),
+    ("ANSWER: 9.17", None),
+])
+def test_parse_answer(reply, expected):
+    assert run_model.parse_answer(reply) == expected
+
+
+def test_runner_resumes_and_keeps_raw_replies(tmp_path):
+    suite = sketchbench.write_suite(2, 4, tmp_path / "s")
+    key = json.loads((suite / "key.json").read_text())["key"]
+    calls = []
+
+    def oracle(prompt, png):
+        assert png[:4] == b"\x89PNG" and "ANSWER:" in prompt
+        assert vision_tasks.PROMPT in prompt
+        calls.append(1)
+        return "no idea" if len(calls) == 1 else "ANSWER: 1.0, 2.0"
+
+    out = tmp_path / "r"
+    run_model.run(suite, out, oracle, limit=2)
+    assert len(calls) == 2 and len(json.loads((out / "answers.json").read_text())) == 1
+    run_model.run(suite, out, oracle)            # resumes: only the 4 left
+    assert len(calls) == 6
+    raw = [json.loads(line) for line in (out / "raw.jsonl").read_text().splitlines()]
+    assert len(raw) == 6 and raw[0]["parsed"] is None
+    assert set(json.loads((out / "answers.json").read_text())) <= set(key)
+    assert json.loads((out / "meta.json").read_text())["suite_meta"]["seed"] == 4
