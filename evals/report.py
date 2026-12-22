@@ -124,7 +124,7 @@ def markdown(runs: list[Run]) -> str:
         d = [sum(a.right[i + s] - b.right[i + s] for s in ("", "-p", "-d")) for i in both]
         p = sign_test(d)
         pairs.append(f"- {a.name} vs {b.name}: better on {sum(x > 0 for x in d)} beams, worse on {sum(x < 0 for x in d)}, "
-                     ("p < 0.001" if p < 0.001 else f"p = {p:.3f}") + ("" if p < 0.05 else " (no clear difference)"))
+                     + ("p < 0.001" if p < 0.001 else f"p = {p:.3f}") + ("" if p < 0.05 else " (no clear difference)"))
     if pairs:
         out += ["", "**Model against model**, beam by beam (exact sign test)", "", *pairs]
 

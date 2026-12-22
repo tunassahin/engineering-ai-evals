@@ -228,3 +228,15 @@ def test_sign_test_against_counting_every_outcome():
         n = up + down
         far = sum(abs(bin(k).count("1") - n / 2) >= abs(up - n / 2) for k in range(2 ** n)) / 2 ** n
         assert stats.sign_test([1] * up + [-1] * down + [0] * 4) == pytest.approx(far)
+
+
+def test_two_models_side_by_side(suite, server, tmp_path):
+    good = go(suite, tmp_path / "good", "openai")
+    server.behave = lambda t, truth: [0, 0] if t.id != f"sb{SEED}-0001" else truth
+    bad = go(suite, tmp_path / "bad", "openai")
+    good.name, bad.name = "good", "bad"
+    text = report.markdown([bad, good])
+    assert text.index("| good |") < text.index("| bad |")                  # best first
+    assert f"- good vs bad: better on {N} beams, worse on 0, p < 0.001\n" in text
+    assert "p = 1.000 (no clear difference)" in report.markdown([good, good])
+    report.figure([bad, good], tmp_path / "f.png")
