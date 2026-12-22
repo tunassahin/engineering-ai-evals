@@ -40,7 +40,7 @@ def main(argv: list[str] | None = None) -> None:
     if not os.environ.get(name):
         os.environ[name] = getpass.getpass(f"{name} (nothing is shown while you type): ").strip()
     out = Path(a.out or f"results/{a.model.replace('/', '_')}")
-    kw = dict(workers=a.workers, max_tokens=a.max_tokens, price=a.price,
+    kw = dict(workers=a.workers, rpm=a.rpm, max_tokens=a.max_tokens, price=a.price,
               meta={"provider": a.provider, "model": a.model, "base_url": run_model.base_url(a.provider)})
     ask = run_model.PROVIDERS[a.provider](a.model, a.max_tokens)
 

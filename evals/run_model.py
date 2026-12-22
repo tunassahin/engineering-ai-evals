@@ -87,7 +87,8 @@ def _post(url: str, headers: dict, body: dict, timeout: float = 600) -> dict:
                 time.sleep(min(wait, 120))
                 continue
             detail = e.read().decode(errors="replace")[:500]
-            raise SystemExit(f"{url}: HTTP {e.code}: {detail}") from None
+            hint = " Quota used up? Run the same command again later to resume." if e.code == 429 else ""
+            raise SystemExit(f"{url}: HTTP {e.code}: {detail}{hint}") from None
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             # a dropped connection or a slow reply should not end a 300-task run
             if attempt < 4:
@@ -180,7 +181,7 @@ def _fingerprint(suite: Path) -> str:
 def run(suite: str | Path, out: str | Path, ask: Ask, *, limit: int | None = None,
         meta: dict | None = None, pause: float = 0.0, workers: int = 1,
         max_tokens: int | None = None, price: tuple[float, float] | None = None,
-        max_cost: float | None = None) -> dict:
+        max_cost: float | None = None, rpm: float | None = None) -> dict:
     if max_cost is not None and price is None:
         raise ValueError("a cost limit needs the price per million tokens")
     suite, out = Path(suite), Path(out)
@@ -223,9 +224,16 @@ def run(suite: str | Path, out: str | Path, ask: Ask, *, limit: int | None = Non
     done = {i for i, r in latest.items() if settled(r)}
     todo = [it for it in items if it["id"] not in done][:limit]
     lock, stop = threading.Lock(), threading.Event()
+    pace, slot = threading.Lock(), [0.0]             # when the next request may leave
     save()
 
     def one(it):
+        if rpm:
+            with pace:
+                wait = slot[0] - time.monotonic()
+                slot[0] = max(slot[0], time.monotonic()) + 60 / rpm
+            if wait > 0:
+                stop.wait(wait)
         if stop.is_set():
             return
         t0 = time.monotonic()
@@ -276,6 +284,13 @@ def price_arg(text: str) -> tuple[float, float]:
     return a, b
 
 
+def positive(text: str) -> float:
+    x = float(text)
+    if not x > 0:
+        raise argparse.ArgumentTypeError("must be more than 0")
+    return x
+
+
 def add_options(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--provider", choices=sorted(PROVIDERS), required=True)
     ap.add_argument("--model", required=True)
@@ -286,6 +301,7 @@ def add_options(ap: argparse.ArgumentParser) -> None:
                     help="dollars per million input and output tokens, from the provider's price page")
     ap.add_argument("--max-cost", type=float, help="stop once this many dollars are spent (needs --price)")
     ap.add_argument("--workers", type=int, default=4, help="requests at the same time (default 4)")
+    ap.add_argument("--rpm", type=positive, help="at most this many requests per minute (free tiers have a limit)")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -301,7 +317,7 @@ def main(argv: list[str] | None = None) -> None:
     out = a.out or f"results/{a.model.replace('/', '_')}"
     answers = run(a.suite, out, PROVIDERS[a.provider](a.model, a.max_tokens), limit=a.limit,
                   pause=a.pause, workers=a.workers, max_tokens=a.max_tokens, price=a.price,
-                  max_cost=a.max_cost,
+                  max_cost=a.max_cost, rpm=a.rpm,
                   meta={"provider": a.provider, "model": a.model, "base_url": base_url(a.provider)})
     print(f"{len(answers)} answers in {out}/answers.json")
 

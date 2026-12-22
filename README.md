@@ -45,7 +45,7 @@ python -m evals.bench --provider anthropic --model <model> --price <in>,<out>   
 python -m evals.report sketchbench-dev results/*/ --write                       # RESULTS.md, figure, table below
 ```
 
-`bench` builds the 300 images, asks for the API key if it isn't in the environment (without showing it), runs five tasks, says what the rest will cost and goes on only after a yes. The steps are also available one by one: `evals.sketchbench build`, `evals.run_model`, `evals.report`.
+`bench` builds the 300 images, asks for the API key if it isn't in the environment (without showing it), runs five tasks, says what the rest will cost and goes on only after a yes. On a free tier, use `--price 0,0` and `--rpm` to stay under its requests per minute. The steps are also available one by one: `evals.sketchbench build`, `evals.run_model`, `evals.report`.
 
 - **Deterministic in (n, seed).** The public dev set is seed 2027; anyone can regenerate the same beams and answers (the pixels depend on the matplotlib version). A held-out set uses a seed that is never published, so its images and answers exist only where they are generated: fresh test sets on demand, no contamination. No beam appears twice in a set.
 - **No hidden hints.** The model gets the image and the prompt, nothing else; ids, variants and answers are never sent. Tasks come in shuffled order. All variants share one frame size.

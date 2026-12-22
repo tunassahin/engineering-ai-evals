@@ -251,3 +251,27 @@ def test_two_models_side_by_side(suite, server, tmp_path):
     assert f"- good vs bad: better on {N} beams, worse on 0, p < 0.001\n" in text
     assert "p = 1.000 (no clear difference)" in report.markdown([good, good])
     report.figure([bad, good], tmp_path / "f.png")
+
+
+def test_requests_are_spaced_out_on_request(suite, server, tmp_path):
+    import time
+    t0 = time.monotonic()
+    go(suite, tmp_path, "gemini", "--limit", "7", "--rpm", "600")
+    assert len(server.requests) == 7 and time.monotonic() - t0 >= 0.6       # six gaps of 0.1 s
+
+
+def test_a_used_up_quota_ends_the_run_and_it_resumes(suite, server, tmp_path):
+    go(suite, tmp_path, "gemini", "--limit", "4")
+    server.fail_first = 10 ** 6
+    with pytest.raises(SystemExit, match="429.*again later"):
+        go(suite, tmp_path, "gemini")
+    server.fail_first, before = 0, len(server.requests)
+    r = go(suite, tmp_path, "gemini")
+    assert r.complete and len(server.requests) - before == 3 * N - 4
+
+
+def test_bench_on_a_free_tier(suite, server, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr("builtins.input", lambda prompt: "y")
+    bench.main(["--provider", "gemini", "--model", "m1", "--price", "0,0", "--rpm", "6000", "--suite", str(suite),
+                "--out", str(tmp_path / "r")])
+    assert len(server.requests) == 3 * N and "about $0.00" in capsys.readouterr().out
