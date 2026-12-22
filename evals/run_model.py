@@ -64,6 +64,12 @@ def _post(url: str, headers: dict, body: dict, timeout: float = 120) -> dict:
                 continue
             detail = e.read().decode(errors="replace")[:500]
             raise SystemExit(f"{url}: HTTP {e.code}: {detail}") from None
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            # a dropped connection or a slow reply should not end a 300-task run
+            if attempt < 4:
+                time.sleep(2 ** attempt * 5)
+                continue
+            raise SystemExit(f"{url}: {e}. Run the same command again to resume.") from None
     raise SystemExit(f"{url}: giving up after retries")
 
 
@@ -107,10 +113,20 @@ def run(suite: str | Path, out: str | Path, ask: Ask, *, limit: int | None = Non
     suite, out = Path(suite), Path(out)
     out.mkdir(parents=True, exist_ok=True)
     answers_path, raw_path = out / "answers.json", out / "raw.jsonl"
-    answers = json.loads(answers_path.read_text()) if answers_path.exists() else {}
-    done = set()
-    if raw_path.exists():
-        done = {json.loads(line)["id"] for line in raw_path.read_text().splitlines() if line}
+    # raw.jsonl is the record; answers.json is derived from it. A run killed between the two
+    # writes, or halfway through a line, must not lose or skip a task.
+    answers, done, good = {}, set(), []
+    for line in raw_path.read_text().splitlines() if raw_path.exists() else []:
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        good.append(line)
+        done.add(row["id"])
+        if row["parsed"] is not None:
+            answers[row["id"]] = row["parsed"]
+    if good:
+        raw_path.write_text("\n".join(good) + "\n")
 
     items = [json.loads(line) for line in (suite / "prompts.jsonl").read_text().splitlines()]
     todo = [it for it in items if it["id"] not in done][:limit]

@@ -103,3 +103,48 @@ def test_runner_resumes_and_keeps_raw_replies(tmp_path):
     assert len(raw) == 6 and raw[0]["parsed"] is None
     assert set(json.loads((out / "answers.json").read_text())) <= set(key)
     assert json.loads((out / "meta.json").read_text())["suite_meta"]["seed"] == 4
+
+
+def test_runner_survives_a_half_written_record(tmp_path):
+    """A run killed while writing leaves a broken last line in raw.jsonl, or a raw reply
+    that never reached answers.json. Neither may lose an answer or skip a task."""
+    suite, out = tmp_path / "s", tmp_path / "r"
+    sketchbench.write_suite(2, 5, suite, render_images=False)
+    (suite / "images").mkdir(exist_ok=True)
+    for line in (suite / "prompts.jsonl").read_text().splitlines():
+        (suite / json.loads(line)["image"]).write_bytes(b"png")
+    calls = []
+
+    def ask(prompt, png):
+        calls.append(1)
+        return "ANSWER: 1, 2"
+
+    run_model.run(suite, out, ask, limit=3)
+    (out / "answers.json").write_text("{}")                       # killed before this write
+    with open(out / "raw.jsonl", "a") as f:
+        f.write('{"id": "sb5-00')                                 # killed halfway through a line
+    answers = run_model.run(suite, out, ask)
+    assert len(answers) == 6 and len(calls) == 6
+    assert len((out / "raw.jsonl").read_text().splitlines()) == 6
+
+
+def test_dropped_connections_are_retried(monkeypatch):
+    tries = []
+
+    class Reply:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self, *a): return b'{"ok": 1}'
+
+    def urlopen(req, timeout):
+        tries.append(1)
+        if len(tries) == 1:
+            raise run_model.urllib.error.URLError("connection reset")
+        if len(tries) == 2:
+            raise TimeoutError("read timed out")
+        return Reply()
+
+    monkeypatch.setattr(run_model.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(run_model.time, "sleep", lambda s: None)
+    assert run_model._post("https://example.invalid", {}, {}) == {"ok": 1}
+    assert len(tries) == 3
