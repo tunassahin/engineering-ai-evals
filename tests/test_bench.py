@@ -204,6 +204,17 @@ def test_wilson_solves_the_score_equation():
     assert stats.wilson(1, 100)[0] == pytest.approx(0.963, abs=1e-3)       # 100 of 100 is not "exactly 100 %"
 
 
+def test_intervals_always_contain_the_estimate():
+    for n in range(1, 60):
+        for x in range(n + 1):
+            lo, hi = stats.wilson(x / n, n)
+            assert 0 <= lo <= x / n <= hi <= 1
+            a, b = [i < x for i in range(n)], [i % 2 == 0 for i in range(n)]
+            for pair in ((a, b), (a, a), (a, [True] * n), ([False] * n, a)):
+                d, lo, hi = stats.paired_difference(*pair)
+                assert -1 <= lo <= d <= hi <= 1
+
+
 def test_intervals_cover_the_truth_about_as_often_as_they_say():
     rng = random.Random(4)
     n, rounds = 100, 1500

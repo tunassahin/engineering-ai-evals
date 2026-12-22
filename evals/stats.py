@@ -22,7 +22,7 @@ def wilson(p: float, n: float, z: float = Z) -> tuple[float, float]:
     d = 1 + z * z / n
     mid = (p + z * z / (2 * n)) / d
     half = z / d * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
-    return max(0.0, mid - half), min(1.0, mid + half)
+    return max(0.0, min(p, mid - half)), min(1.0, max(p, mid + half))      # round-off at 0 and 1
 
 
 def paired_difference(a: Sequence[bool], b: Sequence[bool], z: float = Z) -> tuple[float, float, float]:
@@ -47,7 +47,7 @@ def paired_difference(a: Sequence[bool], b: Sequence[bool], z: float = Z) -> tup
     d = p1 - p2
     lo = d - math.sqrt(max(0.0, (p1 - l1) ** 2 - 2 * phi * (p1 - l1) * (u2 - p2) + (u2 - p2) ** 2))
     hi = d + math.sqrt(max(0.0, (u1 - p1) ** 2 - 2 * phi * (u1 - p1) * (p2 - l2) + (p2 - l2) ** 2))
-    return d, max(-1.0, lo), min(1.0, hi)
+    return d, max(-1.0, min(d, lo)), min(1.0, max(d, hi))
 
 
 def grouped_share(groups: Sequence[Sequence[bool]], z: float = Z) -> tuple[float, float, float]:
