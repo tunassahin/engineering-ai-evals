@@ -28,6 +28,13 @@ def test_every_variant_obeys_statics_and_its_contract():
         assert not orig.note and not pert.note
 
 
+def test_no_beam_appears_twice():
+    """The first version had four repeated figures among the 300 of the public dev set."""
+    for n, seed in ((100, 2027), (100, 1), (300, 5)):
+        beams = [(t.span, t.loads) for t in sketchbench.build_suite(n, seed) if t.variant != "distractor"]
+        assert len(set(beams)) == 2 * n
+
+
 def test_written_suite_hides_answers_and_variants(tmp_path):
     out = sketchbench.write_suite(4, 3, tmp_path / "s")
     rows = [json.loads(line) for line in (out / "prompts.jsonl").read_text().splitlines()]

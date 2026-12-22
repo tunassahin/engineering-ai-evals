@@ -65,16 +65,17 @@ class BeamTask:
         return f"images/{self.id}.png"
 
 
+def _base_task(rng: random.Random, name: str) -> BeamTask:
+    span = rng.choice([4.0, 5.0, 6.0, 8.0])
+    n_loads = rng.choice([1, 2, 2, 3])
+    xs = sorted(rng.sample([i * 0.5 for i in range(1, int(span / 0.5))], n_loads))
+    loads = tuple(Load(float(rng.choice([5, 8, 10, 12, 15, 20])), x) for x in xs)
+    return BeamTask(name, span, loads, "original")
+
+
 def _base_tasks(n: int, seed: int) -> list[BeamTask]:
     rng = random.Random(seed)
-    tasks = []
-    for k in range(n):
-        span = rng.choice([4.0, 5.0, 6.0, 8.0])
-        n_loads = rng.choice([1, 2, 2, 3])
-        xs = sorted(rng.sample([i * 0.5 for i in range(1, int(span / 0.5))], n_loads))
-        loads = tuple(Load(float(rng.choice([5, 8, 10, 12, 15, 20])), x) for x in xs)
-        tasks.append(BeamTask(f"beam-{k + 1:02d}", span, loads, "original"))
-    return tasks
+    return [_base_task(rng, f"beam-{k + 1:02d}") for k in range(n)]
 
 
 MIN_ANSWER_SHIFT = 0.10  # both answers must move by at least 10 %

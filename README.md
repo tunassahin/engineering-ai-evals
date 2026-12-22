@@ -13,7 +13,9 @@ Every reference answer is computed from first principles in code, so each one ca
 | [`evals/text_tasks.py`](evals/text_tasks.py) | 5 tasks across bolted joints, shaft design, heat transfer, pressure vessels and vibrations — each with a computed answer, a tolerance and a 3-point reasoning rubric |
 | [`evals/vision_tasks.py`](evals/vision_tasks.py) | Generator for beam statics sketches (values only in the image) and a **perturbed twin** for each, with ground truth from equilibrium |
 | [`evals/grade.py`](evals/grade.py) | Grader: per-task PASS/FAIL, accuracy on originals vs. twins, and the **perturbation gap** |
-| [`evals/sketchbench.py`](evals/sketchbench.py) · [`evals/run_model.py`](evals/run_model.py) | Scalable suite (original / perturbed / distractor), grader and report, and a runner for Anthropic or OpenAI-compatible vision models |
+| [`evals/sketchbench.py`](evals/sketchbench.py) | Scalable suite (original / perturbed / distractor) and its grader |
+| [`evals/run_model.py`](evals/run_model.py) · [`evals/bench.py`](evals/bench.py) | Runner for Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model, with a cost estimate and a cost limit |
+| [`evals/report.py`](evals/report.py) · [`evals/stats.py`](evals/stats.py) | Results with 95 % intervals, an error analysis, model-against-model tests and the figure |
 | [`METHODOLOGY.md`](METHODOLOGY.md) | How tasks are written, reviewed and graded — the checklists behind every task |
 
 ## Original vs. perturbed
@@ -39,20 +41,24 @@ Same prompt, same layout — one load changed in value and position. The generat
 ![three variants](docs/sketchbench-variants.png)
 
 ```bash
-python -m evals.sketchbench build --n 100 --seed 2027 --out sketchbench-dev   # 300 images, ~10 s
-python -m evals.run_model sketchbench-dev --provider anthropic --model <model> --limit 3
-python -m evals.run_model sketchbench-dev --provider anthropic --model <model>
-python -m evals.sketchbench report sketchbench-dev/key.json results/*/answers.json
+python -m evals.bench --provider anthropic --model <model> --price <in>,<out>   # $ per million tokens
+python -m evals.report sketchbench-dev results/*/ --write                       # RESULTS.md, figure, table below
 ```
 
-- **Deterministic in (n, seed).** The public dev set is seed 2027; anyone can regenerate it bit for bit. A held-out set uses a seed that is never published, so its images and answers exist only where they are generated: fresh test sets on demand, no contamination.
-- **No hidden hints.** `prompts.jsonl` holds only id, image and prompt, in shuffled order; variant labels and answers live in `key.json`. All variants share one frame size.
-- **Your key stays with you.** `run_model.py` reads `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` (or any OpenAI-compatible endpoint via `OPENAI_BASE_URL`) and calls the provider directly. It saves after every task, resumes after interruptions, and keeps every raw reply in `raw.jsonl` so each score can be audited.
+`bench` builds the 300 images, asks for the API key if it isn't in the environment (without showing it), runs five tasks, says what the rest will cost and goes on only after a yes. The steps are also available one by one: `evals.sketchbench build`, `evals.run_model`, `evals.report`.
+
+- **Deterministic in (n, seed).** The public dev set is seed 2027; anyone can regenerate the same beams and answers (the pixels depend on the matplotlib version). A held-out set uses a seed that is never published, so its images and answers exist only where they are generated: fresh test sets on demand, no contamination. No beam appears twice in a set.
+- **No hidden hints.** The model gets the image and the prompt, nothing else; ids, variants and answers are never sent. Tasks come in shuffled order. All variants share one frame size.
+- **Your key stays with you.** `run_model.py` reads `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` (or any OpenAI-compatible endpoint via `OPENAI_BASE_URL`) and calls the provider directly. It saves after every task, resumes after interruptions, and keeps every raw reply in `raw.jsonl` so each score can be audited.
 - **Strict answers.** The model must end with `ANSWER: <R_B>, <M_max>`; anything else counts as unanswered, never guessed from the text. Tolerance ±2 %.
+- **A cut-off reply is not a wrong answer.** Current models think before they answer, and that counts against the token limit. Replies stopped by the limit are marked, asked again with a higher `--max-tokens`, and block publishing until then.
+- **Intervals that respect the design.** The three variants of a beam are related, so 300 answers are not 300 independent ones. Accuracies get Wilson intervals over beams, gaps Newcombe's interval for paired proportions, models are compared beam by beam with an exact sign test. In simulated benchmarks with known truth the 95 % intervals contain it at least 93 % of the time.
 
 ### Results
 
-None yet. Only real runs, with their `answers.json` and `meta.json`, will be listed here.
+<!-- results:begin -->
+None yet. Only complete runs against real providers will be listed here, with every raw reply in `results/`.
+<!-- results:end -->
 
 ## Usage
 
@@ -87,7 +93,8 @@ The test suite enforces the rules from the methodology, not just the code:
 - every beam task satisfies **equilibrium** (ΣF = 0, M(L) = 0)
 - task generation is deterministic, and every perturbed twin really changes the answer
 - the grader detects an image-ignoring model (perturbation gap = 1.0)
-- SketchBench: every variant satisfies equilibrium, twins move both answers by > 10 %, distractors keep the beam and the answers, prompt files carry no answers or variant labels, the answer parser refuses to guess, the runner resumes and keeps raw replies
+- SketchBench: every variant satisfies equilibrium, twins move both answers by > 10 %, distractors keep the beam and the answers, prompt files carry no answers or variant labels, no beam appears twice, the answer parser refuses to guess
+- the whole path runs over real HTTP against a local server that speaks the providers' formats and plays models with known behaviour: rate limits, cut-off replies, the cost limit, resuming, a key that never reaches a file, and every kind of error the report tells apart
 
 ## Roadmap
 

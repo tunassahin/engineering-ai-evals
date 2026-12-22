@@ -3,6 +3,5 @@ __pycache__/
 .pytest_cache/
 prompts.jsonl
 
-# generated SketchBench suites and local runs
+# generated SketchBench suites (rebuild them from n and seed)
 sketchbench-*/
-results/*/raw.jsonl

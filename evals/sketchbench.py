@@ -23,7 +23,7 @@ exist only where they are generated.
 
     python -m evals.sketchbench build --n 100 --seed 2027 --out sketchbench-dev
     python -m evals.sketchbench grade sketchbench-dev/key.json answers.json
-    python -m evals.sketchbench report sketchbench-dev/key.json results/*/answers.json
+    python -m evals.report sketchbench-dev results/*/        # intervals, errors, figure
 """
 
 from __future__ import annotations
@@ -35,11 +35,11 @@ import math
 import random
 from pathlib import Path
 
-from .vision_tasks import PROMPT, BeamTask, _base_tasks, _perturb, render
+from .vision_tasks import PROMPT, BeamTask, _base_task, _perturb, render
 
 VARIANTS = ("original", "perturbed", "distractor")
 REL_TOL = 0.02          # same as the 6-task set: displayed values are rounded
-SUITE_VERSION = "0.1"
+SUITE_VERSION = "0.2"   # 0.2: no beam appears twice in a suite
 
 # Facts that change nothing for a statically determinate beam with point loads.
 _SECTIONS = ["IPE 160", "IPE 200", "IPE 240", "HEA 160", "HEB 200", "RHS 150x100x6"]
@@ -54,15 +54,28 @@ def _distractor_note(rng: random.Random) -> str:
 
 
 def build_suite(n: int, seed: int) -> list[BeamTask]:
-    """n base tasks x 3 variants, grouped by base task. Deterministic in (n, seed)."""
+    """n base tasks x 3 variants, grouped by base task. Deterministic in (n, seed).
+
+    No beam appears twice, neither as an original nor as somebody's perturbed twin:
+    a repeated figure would count one observation as two.
+    """
     if n < 1:
         raise ValueError("n must be at least 1")
-    base = _base_tasks(n, seed)
-    rng_p, rng_d = random.Random(seed * 7919 + 1), random.Random(seed * 7919 + 2)
+    rng, rng_p, rng_d = (random.Random(x) for x in (seed, seed * 7919 + 1, seed * 7919 + 2))
+    seen = set()
+
+    def fresh(draw):
+        for _ in range(1000):
+            t = draw()
+            if (t.span, t.loads) not in seen:
+                seen.add((t.span, t.loads))
+                return t
+        raise ValueError(f"n = {n} is more than the generator can fill without repeating a beam")
+
     out = []
-    for k, t in enumerate(base, 1):
-        orig = dataclasses.replace(t, id=f"sb{seed}-{k:04d}")
-        pert = dataclasses.replace(_perturb(orig, rng_p), id=f"{orig.id}-p")
+    for k in range(1, n + 1):
+        orig = fresh(lambda: _base_task(rng, f"sb{seed}-{k:04d}"))
+        pert = dataclasses.replace(fresh(lambda: _perturb(orig, rng_p)), id=f"{orig.id}-p")
         dist = dataclasses.replace(orig, id=f"{orig.id}-d", variant="distractor",
                                    note=_distractor_note(rng_d))
         out += [orig, pert, dist]
