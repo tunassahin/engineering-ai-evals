@@ -57,8 +57,18 @@ python -m evals.report sketchbench-dev results/*/ --write                       
 ### Results
 
 <!-- results:begin -->
-None yet. Only complete runs against real providers will be listed here, with every raw reply in `results/`.
+SketchBench v0.2, seed 2027: 100 beams × 3 variants, both numbers within ±2 %. 95 % intervals in brackets.
+
+| Model | Original | Perturbed | Distractor | Perturbation gap [points] | Distractor drop [points] | All |
+|---|---|---|---|---|---|---|
+| gemini-3.5-flash-lite | 99 % (95–100) | 100 % (96–100) | 98 % (93–99) | -1 (-5 to +3) | +1 (-4 to +6) | 99 % (97–100) |
+
+![accuracy and gaps](docs/results.png)
+
+Errors by kind, comparisons and run details: [RESULTS.md](RESULTS.md).
 <!-- results:end -->
+
+The three wrong answers of the first run, read by hand: [notes](results/gemini-3.5-flash-lite/NOTES.md). Two of them misread a 0.5 m dimension next to a support.
 
 ## Usage
 
@@ -100,7 +110,8 @@ The test suite enforces the rules from the methodology, not just the code:
 
 - More figure types: free-body diagrams, gear trains, P&ID-style piping sketches
 - ~~Distractor perturbations (change a label that should *not* affect the answer)~~ done in SketchBench
-- Real model results on the SketchBench dev set
+- ~~Real model results on the SketchBench dev set~~ first one done; more models next
+- Harder figures: the first model tried solves 297 of 300 beams, so this set can no longer tell good models apart
 - Model-judge grading of reasoning traces against the rubrics
 
 ## License
