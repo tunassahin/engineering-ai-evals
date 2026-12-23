@@ -1,8 +1,8 @@
 # Methodology
 
 How the tasks in this repository are written, reviewed and graded. The process mirrors how
-engineering evaluation data is built for AI training: one person **writes** a task, another
-**reviews** it adversarially, and nothing ships until the answer is verifiable.
+engineering evaluation data is built for AI training: one person writes a task, another
+reviews it adversarially, and nothing ships until the answer is verifiable.
 
 ## 1. Writing a task
 
@@ -12,12 +12,12 @@ not because the prompt is ambiguous.
 
 Checklist the writer works through:
 
-- **Self-contained.** Every value needed is given, with units. No "look up the material" unless the lookup is the skill being tested.
-- **One unambiguous answer.** A single number (or a fixed tuple) with stated units. If two textbook methods give different answers, the prompt names the method.
-- **Ground truth in code.** The reference answer is computed from first principles in this repo, never typed by hand — so a reviewer can audit every step.
-- **Tolerance chosen on purpose.** 1 % for closed-form text problems; 2 % for figure-reading tasks where rounding of displayed dimensions is legitimate.
-- **Rubric for the reasoning.** 3+ criteria that separate a correct method from a lucky number (e.g. "uses the tensile stress area, not the nominal area").
-- **No answer leakage.** The prompt never contains the result or an intermediate that gives it away (enforced by a test).
+- Self-contained. Every value needed is given, with units. No "look up the material" unless the lookup is the skill being tested.
+- One unambiguous answer. A single number (or a fixed tuple) with stated units. If two textbook methods give different answers, the prompt names the method.
+- Ground truth in code. The reference answer is computed from first principles in this repo, never typed by hand, so a reviewer can check every step.
+- Tolerance chosen on purpose. 1 % for closed-form text problems; 2 % for figure-reading tasks where rounding of displayed dimensions is legitimate.
+- Rubric for the reasoning. 3+ criteria that separate a correct method from a lucky number (e.g. "uses the tensile stress area, not the nominal area").
+- No answer leakage. The prompt never contains the result or an intermediate that gives it away (enforced by a test).
 
 ## 2. Reviewing a task
 
@@ -27,7 +27,7 @@ The reviewer's job is to break the task before a model does:
 |---|---|
 | Correctness | Re-derive the answer independently. Does it match the code to the tolerance? |
 | Ambiguity | Could a careful engineer read the prompt another way and get a different number? |
-| Units & conventions | Gauge vs absolute pressure, radius vs diameter, weak vs strong axis — all stated? |
+| Units & conventions | Gauge vs absolute pressure, radius vs diameter, weak vs strong axis: all stated? |
 | Difficulty | Is it trivially solvable by keyword matching? Does it test reasoning or recall? |
 | Grading robustness | Would a correct answer with sensible rounding pass? Would a classic wrong method fail? |
 
@@ -36,10 +36,10 @@ Typical review outcomes: *approve*, *approve with edits* (fix wording, tighten u
 
 ## 3. Multimodal tasks and perturbations
 
-Figure-based tasks test whether a model **actually reads the image**. All values live only
+Figure-based tasks test whether a model actually reads the image. All values live only
 in the drawing; the text prompt is identical for every image.
 
-Each original image has a **perturbed twin**: one load is changed in magnitude and position,
+Each original image has a perturbed twin: one load is changed in magnitude and position,
 and the generator rejects any perturbation that moves either answer by less than 10 %.
 This makes a specific failure measurable:
 
@@ -47,7 +47,7 @@ This makes a specific failure measurable:
 - a model that anchors on a memorised or "typical" answer, or on the original it saw first,
   scores well on originals and badly on twins.
 
-The grader reports this as the **perturbation gap** = accuracy(original) − accuracy(perturbed).
+The grader reports this as the perturbation gap = accuracy(original) − accuracy(perturbed).
 
 ## 4. Grading
 

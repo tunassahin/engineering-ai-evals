@@ -2,39 +2,39 @@
 
 ![tests](https://github.com/tunassahin/engineering-ai-evals/actions/workflows/tests.yml/badge.svg)
 
-An open, **verifiable** benchmark of mechanical engineering problems for evaluating AI models — text tasks with rubric-graded reasoning, plus **image-grounded tasks with controlled perturbations** that reveal whether a model actually reads the figure.
+An open benchmark of mechanical engineering problems for AI models. Some tasks are text with a rubric for the reasoning. In the others the numbers are only in a drawing, and every drawing has a twin with one load changed, so you can see whether the model reads the figure.
 
-Every reference answer is computed from first principles in code, so each one can be audited and reproduced. The tasks, generator and grader are all original work, built to show the writing → review → grading workflow used for AI training data.
+Every reference answer is computed in code, so anyone can check it. The tasks, the generator and the grader are original, and follow the same steps as AI training work: write, review, grade.
 
 ## What's inside
 
 | Part | Contents |
 |---|---|
-| [`evals/text_tasks.py`](evals/text_tasks.py) | 5 tasks across bolted joints, shaft design, heat transfer, pressure vessels and vibrations — each with a computed answer, a tolerance and a 3-point reasoning rubric |
+| [`evals/text_tasks.py`](evals/text_tasks.py) | 5 tasks across bolted joints, shaft design, heat transfer, pressure vessels and vibrations, each with a computed answer, a tolerance and a 3-point reasoning rubric |
 | [`evals/vision_tasks.py`](evals/vision_tasks.py) | Generator for beam statics sketches (values only in the image) and a **perturbed twin** for each, with ground truth from equilibrium |
 | [`evals/grade.py`](evals/grade.py) | Grader: per-task PASS/FAIL, accuracy on originals vs. twins, and the **perturbation gap** |
 | [`evals/sketchbench.py`](evals/sketchbench.py) | Scalable suite (original / perturbed / distractor) and its grader |
 | [`evals/run_model.py`](evals/run_model.py) · [`evals/bench.py`](evals/bench.py) | Runner for Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model, with a cost estimate and a cost limit |
 | [`evals/report.py`](evals/report.py) · [`evals/stats.py`](evals/stats.py) | Results with 95 % intervals, an error analysis, model-against-model tests and the figure |
-| [`METHODOLOGY.md`](METHODOLOGY.md) | How tasks are written, reviewed and graded — the checklists behind every task |
+| [`METHODOLOGY.md`](METHODOLOGY.md) | How tasks are written, reviewed and graded, with the checklists |
 
 ## Original vs. perturbed
 
-Same prompt, same layout — one load changed in value and position. The generator refuses any perturbation that moves either answer by less than 10 %.
+Same prompt, same layout, one load changed in value and position. The generator refuses any change that moves either answer by less than 10 %.
 
-| Original — R_B = 9.17 kN, M_max = 22.92 kN·m | Perturbed — R_B = 17.75 kN, M_max = 32.38 kN·m |
+| Original: R_B = 9.17 kN, M_max = 22.92 kN·m | Perturbed: R_B = 17.75 kN, M_max = 32.38 kN·m |
 |---|---|
 | ![original](images/beam-01.png) | ![perturbed](images/beam-01-perturbed.png) |
 
 *Images are rendered by GitHub Actions from the generator, so they always match the ground truth.*
 
-## SketchBench: the same idea at scale
+## SketchBench: hundreds of beams
 
-[`evals/sketchbench.py`](evals/sketchbench.py) turns the beam generator into a suite of any size. Every base task comes in **three variants** with the identical text prompt:
+[`evals/sketchbench.py`](evals/sketchbench.py) turns the beam generator into a suite of any size. Every base task comes in three variants with the identical text prompt:
 
 | Variant | What changes | What it measures |
 |---|---|---|
-| original | — | can the model read a beam sketch at all? |
+| original | nothing | can the model read a beam sketch at all? |
 | perturbed | one load moved and re-valued; both answers shift by > 10 % | **perturbation gap** = acc(original) − acc(perturbed): does it read *this* figure, or answer what a typical beam gives? |
 | distractor | a note with section, material and Young's modulus | **distractor drop** = acc(original) − acc(distractor): the beam is statically determinate, so stiffness and material cannot change the reactions or moments. Does irrelevant data pull the model off? |
 
@@ -47,12 +47,12 @@ python -m evals.report sketchbench-dev results/*/ --write                       
 
 `bench` builds the 300 images, asks for the API key if it isn't in the environment (without showing it), runs five tasks, says what the rest will cost and goes on only after a yes. On a free tier, use `--price 0,0` and `--rpm` to stay under its requests per minute. The steps are also available one by one: `evals.sketchbench build`, `evals.run_model`, `evals.report`.
 
-- **Deterministic in (n, seed).** The public dev set is seed 2027; anyone can regenerate the same beams and answers (the pixels depend on the matplotlib version). A held-out set uses a seed that is never published, so its images and answers exist only where they are generated: fresh test sets on demand, no contamination. No beam appears twice in a set.
-- **No hidden hints.** The model gets the image and the prompt, nothing else; ids, variants and answers are never sent. Tasks come in shuffled order. All variants share one frame size.
-- **Your key stays with you.** `run_model.py` reads `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` (or any OpenAI-compatible endpoint via `OPENAI_BASE_URL`) and calls the provider directly. It saves after every task, resumes after interruptions, and keeps every raw reply in `raw.jsonl` so each score can be audited.
-- **Strict answers.** The model must end with `ANSWER: <R_B>, <M_max>`; anything else counts as unanswered, never guessed from the text. Tolerance ±2 %.
-- **A cut-off reply is not a wrong answer.** Current models think before they answer, and that counts against the token limit. Replies stopped by the limit are marked, asked again with a higher `--max-tokens`, and block publishing until then.
-- **Intervals that respect the design.** The three variants of a beam are related, so 300 answers are not 300 independent ones. Accuracies get Wilson intervals over beams, gaps Newcombe's interval for paired proportions, models are compared beam by beam with an exact sign test. In simulated benchmarks with known truth the 95 % intervals contain it at least 93 % of the time.
+- Deterministic in (n, seed). The public dev set is seed 2027; anyone can regenerate the same beams and answers (the pixels depend on the matplotlib version). A held-out set uses a seed that is never published, so its images and answers exist only where they are generated. No beam appears twice in a set.
+- No hidden hints. The model gets the image and the prompt, nothing else; ids, variants and answers are never sent. Tasks come in shuffled order. All variants share one frame size.
+- Your key stays with you. `run_model.py` reads `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` (or any OpenAI-compatible endpoint via `OPENAI_BASE_URL`) and calls the provider directly. It saves after every task, resumes after interruptions, and keeps every raw reply in `raw.jsonl` so each score can be audited.
+- Strict answers. The model must end with `ANSWER: <R_B>, <M_max>`; anything else counts as unanswered, never guessed from the text. Tolerance ±2 %.
+- A cut-off reply is not a wrong answer. Current models think before they answer, and that counts against the token limit. Replies stopped by the limit are marked, asked again with a higher `--max-tokens`, and block publishing until then.
+- Intervals that respect the design. The three variants of a beam are related, so 300 answers are not 300 independent ones. Accuracies get Wilson intervals over beams, gaps Newcombe's interval for paired proportions, models are compared beam by beam with an exact sign test. In simulated benchmarks with known truth the 95 % intervals contain it at least 93 % of the time.
 
 ### SketchBench hard
 
@@ -108,11 +108,11 @@ FAIL  perturbed beam-06-perturbed        expected [1.875, 13.125]  got [1.25, 7.
 
 ## Quality checks (tests)
 
-The test suite enforces the rules from the methodology, not just the code:
+The tests also check the tasks themselves:
 
-- every text answer matches an **independent hand calculation**
+- every text answer matches an independent hand calculation
 - no prompt leaks its own answer; the vision prompt contains no numbers at all
-- every beam task satisfies **equilibrium** (ΣF = 0, M(L) = 0)
+- every beam task satisfies equilibrium (ΣF = 0, M(L) = 0)
 - task generation is deterministic, and every perturbed twin really changes the answer
 - the grader detects an image-ignoring model (perturbation gap = 1.0)
 - SketchBench: every variant satisfies equilibrium, twins move both answers by > 10 %, distractors keep the beam and the answers, prompt files carry no answers or variant labels, no beam appears twice, the answer parser refuses to guess
