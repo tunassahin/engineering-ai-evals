@@ -15,7 +15,7 @@ Every reference answer is computed in code, so anyone can check it. The tasks, t
 | [`evals/grade.py`](evals/grade.py) | Grader: per-task PASS/FAIL, accuracy on originals vs. twins, and the **perturbation gap** |
 | [`evals/sketchbench.py`](evals/sketchbench.py) | Scalable suite (original / perturbed / distractor) and its grader |
 | [`evals/run_model.py`](evals/run_model.py) · [`evals/bench.py`](evals/bench.py) | Runner for Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model, with a cost estimate and a cost limit |
-| [`evals/report.py`](evals/report.py) · [`evals/stats.py`](evals/stats.py) | Results with 95 % intervals, an error analysis, model-against-model tests and the figure |
+| [`evals/report.py`](evals/report.py) · [`evals/stats.py`](evals/stats.py) · [`evals/review.py`](evals/review.py) | Results with 95 % intervals, an error analysis, model-against-model tests, the figure, and the borderline answers a person has to read |
 | [`METHODOLOGY.md`](METHODOLOGY.md) | How tasks are written, reviewed and graded, with the checklists |
 
 ## Original vs. perturbed
@@ -50,13 +50,13 @@ python -m evals.report sketchbench-dev results/*/ --write                       
 - Deterministic in (n, seed). The public dev set is seed 2027; anyone can regenerate the same beams and answers (the pixels depend on the matplotlib version). A held-out set uses a seed that is never published, so its images and answers exist only where they are generated. No beam appears twice in a set.
 - No hidden hints. The model gets the image and the prompt, nothing else; ids, variants and answers are never sent. Tasks come in shuffled order. All variants share one frame size.
 - Your key stays with you. `run_model.py` reads `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` (or any OpenAI-compatible endpoint via `OPENAI_BASE_URL`) and calls the provider directly. It saves after every task, resumes after interruptions, and keeps every raw reply in `raw.jsonl` so each score can be audited.
-- Strict answers. The model must end with `ANSWER: <R_B>, <M_max>`; anything else counts as unanswered, never guessed from the text. Tolerance ±2 %.
+- Strict answers. The model must end with `ANSWER: <R_B>, <M_max>`; anything else counts as unanswered, never guessed from the text. Tolerance ±2 %, and accepted answers more than 0.5 % off are read by hand.
 - A cut-off reply is not a wrong answer. Current models think before they answer, and that counts against the token limit. Replies stopped by the limit are marked, asked again with a higher `--max-tokens`, and block publishing until then.
 - Intervals that respect the design. The three variants of a beam are related, so 300 answers are not 300 independent ones. Accuracies get Wilson intervals over beams, gaps Newcombe's interval for paired proportions, models are compared beam by beam with an exact sign test. In simulated benchmarks with known truth the 95 % intervals contain it at least 93 % of the time.
 
 ### SketchBench hard
 
-The first model solved 297 of 300 beams, and its three mistakes were about reading, not statics. [`evals/hard.py`](evals/hard.py) builds 160 drawings around exactly that: six loads with many short steps, almost symmetrical loading, dimensions taken from both ends, and one dimension left to work out. Same prompt, same physics, same tolerance.
+The first model solved 296 of 300 beams, and three of its four mistakes were about reading, not statics. [`evals/hard.py`](evals/hard.py) builds 160 drawings around exactly that: six loads with many short steps, almost symmetrical loading, dimensions taken from both ends, and one dimension left to work out. Same prompt, same physics, same tolerance.
 
 ![four kinds of hard drawings](docs/sketchbench-hard.png)
 
@@ -73,14 +73,18 @@ SketchBench v0.2, seed 2027: 100 beams × 3 variants, both numbers within ±2 %.
 
 | Model | Original | Perturbed | Distractor | Perturbation gap [points] | Distractor drop [points] | All |
 |---|---|---|---|---|---|---|
-| gemini-3.5-flash-lite | 99 % (95–100) | 100 % (96–100) | 98 % (93–99) | -1 (-5 to +3) | +1 (-4 to +6) | 99 % (97–100) |
+| gemini-3.5-flash-lite | 99 % (95–100) | 100 % (96–100) | 97 % (92–99) | -1 (-5 to +3) | +2 (-3 to +8) | 99 % (97–99) |
+
+gemini-3.5-flash-lite: 1 accepted answer more than 0.5 % off, too far for rounding. Read by hand: 1, of which 1 wrong.
 
 ![accuracy and gaps](docs/results.png)
 
 Errors by kind, comparisons and run details: [RESULTS.md](RESULTS.md).
 <!-- results:end -->
 
-The three wrong answers of the first run, read by hand: [notes](results/gemini-3.5-flash-lite/NOTES.md). Two of them misread a 0.5 m dimension next to a support.
+The wrong answers of the first run, read by hand: [notes](results/gemini-3.5-flash-lite/NOTES.md). Two of them misread a 0.5 m dimension next to a support.
+
+*Correction, 24 December 2026.* I first published 297 of 300. One of those was wrong: the model named the second-largest moment as the largest, 1.1 % too low, and my ±2 % let it through. [go-no-go](https://tunasahin.com/projects/go-no-go/) found it. Since then every accepted answer that is more than 0.5 % off has to be read by a person before a result can be published ([`evals/review.py`](evals/review.py)).
 
 ## Usage
 
@@ -123,7 +127,7 @@ The tests also check the tasks themselves:
 - More figure types: free-body diagrams, gear trains, P&ID-style piping sketches
 - ~~Distractor perturbations (change a label that should *not* affect the answer)~~ done in SketchBench
 - ~~Real model results on the SketchBench dev set~~ first one done; more models next
-- Harder figures: the first model tried solves 297 of 300 beams, so this set can no longer tell good models apart
+- Harder figures: the first model tried solves 296 of 300 beams, so this set can no longer tell good models apart
 - Model-judge grading of reasoning traces against the rubrics
 
 ## License

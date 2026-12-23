@@ -108,11 +108,11 @@ def write_suite(n: int, seed: int, out: str | Path, render_images: bool = True) 
 
 # --- grading -------------------------------------------------------------------
 
-def _ok(got, expected: list[float]) -> bool:
+def _ok(got, expected: list[float], rel_tol: float = REL_TOL) -> bool:
     if not isinstance(got, (list, tuple)) or len(got) != len(expected):
         return False
     try:
-        return all(math.isclose(float(g), e, rel_tol=REL_TOL, abs_tol=1e-9)
+        return all(math.isclose(float(g), e, rel_tol=rel_tol, abs_tol=1e-9)
                    for g, e in zip(got, expected))
     except (TypeError, ValueError):
         return False

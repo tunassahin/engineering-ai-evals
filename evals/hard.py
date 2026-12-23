@@ -1,7 +1,7 @@
 """SketchBench hard: four kinds of beam drawings, each built around one way to misread a figure.
 
-The first model on the public set solved 297 of 300 beams, so that set can no
-longer tell good models apart. Its three mistakes were specific, though: a
+The first model on the public set solved 296 of 300 beams, so that set can no
+longer tell good models apart. Three of its four mistakes were about reading: a
 0.5 m step left out or counted twice next to a support, and two loads called
 "symmetrical" that were not. Every kind here isolates one demand on reading:
 
@@ -27,6 +27,7 @@ import random
 from dataclasses import dataclass
 from pathlib import Path
 
+from .review import CLOSE, borderline, read_reviews
 from .run_model import _fingerprint, read_raw
 from .sketchbench import REL_TOL, _ok
 from .stats import wilson
@@ -270,6 +271,9 @@ class HardRun:
         self.tasks = {t.id: t for t in build_hard(m["n"], m["seed"])}
         self.rows = {r["id"]: r for r in read_raw(self.folder / "raw.jsonl")}
         self.right = {i: _ok(r["parsed"], list(self.tasks[i].answers)) for i, r in self.rows.items()}
+        self.borderline = {i for i, ok in self.right.items() if ok and borderline(self.rows[i]["parsed"], self.tasks[i].answers)}
+        self.reviews = read_reviews(self.folder, self.borderline)
+        self.right |= {i: v["right"] for i, v in self.reviews.items()}
         self.complete = self.rows.keys() == self.tasks.keys()
         self.name = self.meta.get("model") or self.folder.name
 
@@ -282,11 +286,12 @@ class HardRun:
             return "cut off"
         if r["parsed"] is None:
             return "no answer"
+        tol = CLOSE if i in self.reviews else REL_TOL
         for name, answers in reversed(list(misreadings(t).items())):      # the kind's own trap first
-            if any(_ok(r["parsed"], list(a)) for a in answers):
+            if any(_ok(r["parsed"], list(a), tol) for a in answers):
                 return name
         if name := next((n for n, k in (("only the moment wrong", 0), ("only the reaction wrong", 1))
-                         if _ok([r["parsed"][k]], [t.answers[k]])), None):
+                         if _ok([r["parsed"][k]], [t.answers[k]], tol)), None):
             return name
         return "something else"
 
@@ -307,6 +312,10 @@ def markdown(runs: list[HardRun]) -> str:
         by = {k: [ok for i, ok in r.right.items() if r.tasks[i].variant == k] for k in KINDS}
         out.append(f"| {r.name}{'' if r.complete else ' *(unfinished)*'} | " + " | ".join(cell(by[k]) for k in KINDS)
                    + f" | {cell(list(r.right.values()))} |")
+    for r in runs:
+        if unread := sorted(r.borderline - r.reviews.keys()):
+            out += ["", f"**{r.name}: inside the tolerance but more than {100 * CLOSE:g} % off, still to be read by hand:** "
+                    + ", ".join(unread)]
     for r in runs:
         slips = [s for i in r.rows if (s := r.slip(i))]
         if slips:

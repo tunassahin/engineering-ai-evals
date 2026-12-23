@@ -15,8 +15,9 @@ import json
 import re
 from pathlib import Path
 
+from .review import CLOSE, borderline, read_reviews
 from .run_model import _fingerprint, read_raw
-from .sketchbench import SUITE_VERSION, VARIANTS, _ok, build_suite
+from .sketchbench import REL_TOL, SUITE_VERSION, VARIANTS, _ok, build_suite
 from .stats import grouped_share, paired_difference, sign_test, wilson
 
 BEGIN, END = "<!-- results:begin -->", "<!-- results:end -->"
@@ -46,6 +47,10 @@ class Run:
             raise ValueError("the suite was built by another version of the generator")
         self.tasks = tasks
         self.right = {i: _ok(r["parsed"], key["key"][i]["answers"]) for i, r in self.rows.items()}
+        # inside the tolerance, but too far off to be rounding: a person decides (see review.py)
+        self.borderline = {i for i, ok in self.right.items() if ok and borderline(self.rows[i]["parsed"], tasks[i].answers)}
+        self.reviews = read_reviews(self.folder, self.borderline)
+        self.right |= {i: v["right"] for i, v in self.reviews.items()}
         self.complete = self.rows.keys() == tasks.keys()
         self.local = bool(re.search(r"//(localhost|127\.|\[::1\]|0\.0\.0\.0)", self.meta.get("base_url") or "//localhost"))
         # base tasks with all three variants answered or refused; the only ones that can be compared
@@ -77,7 +82,8 @@ class Run:
         got, want = r["parsed"], list(t.answers)
         if t.variant == "perturbed" and _ok(got, list(self.tasks[i[:-2]].answers)):
             return "twin"
-        one = lambda g, w: _ok([g], [w])
+        tol = CLOSE if i in self.reviews else REL_TOL
+        one = lambda g, w: _ok([g], [w], tol)
         if one(got[1], want[1]):
             return "supports swapped" if one(got[0], t.reaction_a) else "reaction only"
         return "moment only" if one(got[0], want[0]) else "both"
@@ -111,6 +117,14 @@ def markdown(runs: list[Run]) -> str:
         note = "" if r.complete else f" *(partial: {len(r.bases)} of {m['n']} beams)*"
         out.append(f"| {r.name}{note} | {share(s['original'])} | {share(s['perturbed'])} | {share(s['distractor'])} | "
                    f"{points(s['gap'])} | {points(s['drop'])} | {share(s['overall'])} |")
+
+    for r in runs:
+        if r.borderline:
+            wrong = sum(not v["right"] for v in r.reviews.values())
+            unread = len(r.borderline) - len(r.reviews)
+            out += ["", f"{r.name}: {len(r.borderline)} accepted answer{'s' * (len(r.borderline) > 1)} more than "
+                    f"{100 * CLOSE:g} % off, too far for rounding. Read by hand: {len(r.reviews)}, of which {wrong} wrong"
+                    + (f". **Not read yet: {unread}**" if unread else "") + "."]
 
     kinds = [k for k in ERRORS if any(k in r.errors() for r in runs)]
     if kinds:
@@ -188,11 +202,14 @@ def write(runs: list[Run], root: str | Path = ".") -> None:
         if cut := r.errors().get("cut off"):
             raise SystemExit(f"{r.folder}: {cut} replies were cut off by the token limit. Run again with a higher "
                              "--max-tokens first. Nothing written.")
+        if unread := sorted(r.borderline - r.reviews.keys()):
+            raise SystemExit(f"{r.folder}: read these replies and write review.json first: {', '.join(unread)}. "
+                             "Nothing written.")
     text = markdown(runs)
     (root / "docs").mkdir(exist_ok=True)
     figure(runs, root / "docs" / "results.png")
     (root / "RESULTS.md").write_text(f"# SketchBench results\n\n![accuracy and gaps](docs/results.png)\n\n{text}\n")
-    table = text.split("\n\n**")[0]
+    table = text.split("\n\n**")[0]                       # the table and the note on borderline answers
     put_in_readme(f"{table}\n\n![accuracy and gaps](docs/results.png)\n\nErrors by kind, comparisons and run "
                   "details: [RESULTS.md](RESULTS.md).", root / "README.md")
 

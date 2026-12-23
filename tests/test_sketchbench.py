@@ -85,6 +85,10 @@ def test_report_table(tmp_path):
     ("ANSWER: 1, 2\nwait, corrected:\nANSWER: 3, 4", [3.0, 4.0]),
     ("R_B is about 9.17 kN and M is 22.9 kN*m", None),
     ("ANSWER: 9.17", None),
+    ("ANSWER: 9.17 kN, 22.9 kN·m.", [9.17, 22.9]),
+    ("ANSWER: 11,5; 22,75", None),                       # decimal commas: not 11 and 5
+    ("ANSWER: 9.17, 22900 N·m", None),                   # another unit than the one asked for
+    ("ANSWER: 3, 4\nno, wait\nANSWER: about 5 and 6", None),
 ])
 def test_parse_answer(reply, expected):
     assert run_model.parse_answer(reply) == expected

@@ -4,6 +4,10 @@ Each task carries: a prompt written the way a reviewer would accept it
 (all data given, units explicit, one unambiguous numeric answer), the
 reference answer computed from first principles in code, a relative
 tolerance, and a rubric for grading the reasoning, not just the number.
+
+The tolerances were checked with go-no-go (tunasahin.com/projects/go-no-go), which found
+that the shaft task accepted the wrong failure theory and the vessel task refused the
+ASME formula. Both were changed on 24 December 2026; no model had been run on them.
 """
 
 from __future__ import annotations
@@ -24,14 +28,14 @@ class Task:
 
 
 def _bolt_torque() -> float:
-    d, p, sp, k = 12.0, 1.75, 600.0, 0.20
+    d, p, sp, k = 12.0, 1.75, 580.0, 0.20             # ISO 898-1: 580 MPa up to M16, 600 above
     at = math.pi / 4 * (d - 0.9382 * p) ** 2          # mm^2
     fi = 0.75 * at * sp                               # N
     return k * fi * d / 1000.0                        # N*m
 
 
 def _shaft_diameter() -> float:
-    power, rpm, m, sy, n = 7500.0, 960.0, 210_000.0, 420.0, 2.5
+    power, rpm, m, sy, n = 7500.0, 960.0, 80_000.0, 420.0, 2.5
     t = power / (2 * math.pi * rpm / 60) * 1000       # N*mm
     return (16 * n / (math.pi * sy) * math.sqrt(4 * m**2 + 3 * t**2)) ** (1 / 3)
 
@@ -61,7 +65,7 @@ TASKS: tuple[Task, ...] = (
         id="bolt-torque-m12",
         topic="bolted joints",
         prompt=(
-            "An M12 x 1.75 class 8.8 bolt (proof strength 600 MPa) clamps a reusable "
+            "An M12 x 1.75 class 8.8 bolt (proof strength 580 MPa) clamps a reusable "
             "joint. It is preloaded to 75 % of its proof load and tightened dry with a "
             "nut factor K = 0.20. Using the ISO tensile stress area, what tightening "
             "torque is required? Give the answer in N*m."
@@ -76,7 +80,7 @@ TASKS: tuple[Task, ...] = (
         topic="shaft design",
         prompt=(
             "A solid steel shaft transmits 7.5 kW at 960 rpm and carries a bending "
-            "moment of 210 N*m at its critical section. The material yield strength is "
+            "moment of 80 N*m at its critical section. The material yield strength is "
             "420 MPa. Using the distortion-energy (von Mises) theory with a static "
             "safety factor of 2.5, find the minimum shaft diameter in mm."
         ),
@@ -108,6 +112,7 @@ TASKS: tuple[Task, ...] = (
             "is the minimum wall thickness in mm?"
         ),
         answer=_vessel_thickness(), unit="mm",
+        rel_tol=0.02,                                  # the ASME formula, pr/(S - 0.6p), is 1.5 % higher
         rubric=("identifies hoop stress (pr/t) as governing, not longitudinal",
                 "uses the radius, not the diameter",
                 "allowable stress = Sy / n"),

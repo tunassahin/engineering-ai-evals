@@ -1,0 +1,6 @@
+{
+ "sb2027-0059-d": {
+  "right": false,
+  "why": "It worked out 22.75 kN*m under the 8 kN load and 23 kN*m under the 12 kN load, then named 22.75 as the largest moment."
+ }
+}

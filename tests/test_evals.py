@@ -7,8 +7,8 @@ from evals import grade, text_tasks, vision_tasks
 
 # ---------- text tasks: ground truth matches independent hand calculations ----------
 @pytest.mark.parametrize("task_id, expected", [
-    ("bolt-torque-m12", 91.01),        # At = 84.27 mm^2, Fi = 37.92 kN
-    ("shaft-min-diameter", 23.71),
+    ("bolt-torque-m12", 87.97),        # At = 84.27 mm^2, Fi = 36.66 kN
+    ("shaft-min-diameter", 18.41),     # T = 74.6 N*m, sqrt(4*80^2 + 3*74.6^2) = 205.8
     ("pin-fin-heat-rate", 2.227),      # mL = 0.759, tanh = 0.6405
     ("vessel-wall-thickness", 9.6),    # t = p r / (Sy / n) = 2 * 400 / 83.3
     ("cantilever-first-mode", 25.70),

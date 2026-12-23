@@ -43,15 +43,16 @@ FORMAT = ("\n\nShow your working briefly, then end with one final line of the fo
           "ANSWER: <reaction at B in kN>, <maximum bending moment in kN*m>")
 
 _NUM = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
-_ANSWER = re.compile(rf"ANSWER\s*:\s*\**\s*({_NUM})\s*(?:kN)?\s*[,;]\s*({_NUM})",
-                     re.IGNORECASE)
+# Nothing but the two numbers and their units may stand on the line. "11,5; 22,75" is unanswered, not 11 and 5.
+_ANSWER = re.compile(rf"ANSWER\s*:\s*\**\s*({_NUM})\s*(?:kN)?\s*[,;]\s*({_NUM})\s*(?:kN\s*[*·⋅.-]?\s*m)?[\s.*$]*$",
+                     re.IGNORECASE | re.MULTILINE)
 
 def parse_answer(reply: str) -> list[float] | None:
-    """The two numbers on the last ANSWER line, or None if there is none."""
-    found = _ANSWER.findall(reply.replace("\u2212", "-"))
-    if not found:
-        return None
-    return [float(x) for x in found[-1]]
+    """The two numbers on the last ANSWER line, or None if it is missing or says anything else."""
+    text = reply.replace("\u2212", "-")
+    at = [m.start() for m in re.finditer(r"ANSWER\s*:", text, re.IGNORECASE)]
+    found = _ANSWER.match(text, at[-1]) if at else None
+    return [float(x) for x in found.groups()] if found else None
 
 
 # --- providers -------------------------------------------------------------------
