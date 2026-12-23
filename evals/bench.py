@@ -15,31 +15,35 @@ import getpass
 import os
 from pathlib import Path
 
-from . import report, run_model, sketchbench
+from . import hard, report, run_model, sketchbench
 
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="python -m evals.bench", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     run_model.add_options(ap)
-    ap.add_argument("--suite", default="sketchbench-dev")
-    ap.add_argument("--n", type=int, default=100, help="beams in a new suite (tasks = 3n)")
-    ap.add_argument("--seed", type=int, default=2027)
+    ap.add_argument("--level", choices=("dev", "hard"), default="dev",
+                    help="dev: 100 beams in 3 variants; hard: 4 kinds of tricky drawings, 40 each")
+    ap.add_argument("--suite", help="folder (default sketchbench-<level>)")
+    ap.add_argument("--n", type=int, help="beams (dev, tasks = 3n) or drawings of each kind (hard, tasks = 4n)")
+    ap.add_argument("--seed", type=int, help="default 2027 for dev, 2028 for hard")
     ap.add_argument("--trial", type=int, default=5, help="tasks before the cost estimate")
     a = ap.parse_args(argv)
     if a.price is None:
         ap.error("--price is needed for the cost estimate: input,output in dollars per million tokens")
 
-    suite = Path(a.suite)
+    tricky = a.level == "hard"
+    suite = Path(a.suite or f"sketchbench-{a.level}")
+    n, seed = a.n or (40 if tricky else 100), a.seed if a.seed is not None else (2028 if tricky else 2027)
     if not (suite / "key.json").exists():
-        print(f"Building {3 * a.n} tasks in {suite}/ ...", flush=True)
-        sketchbench.write_suite(a.n, a.seed, suite)
+        print(f"Building {(4 if tricky else 3) * n} tasks in {suite}/ ...", flush=True)
+        (hard if tricky else sketchbench).write_suite(n, seed, suite)
     total = len((suite / "prompts.jsonl").read_text().splitlines())
 
     name = run_model.KEYS[a.provider]
     if not os.environ.get(name):
         os.environ[name] = getpass.getpass(f"{name} (nothing is shown while you type): ").strip()
-    out = Path(a.out or f"results/{a.model.replace('/', '_')}")
+    out = Path(a.out or f"results/{a.model.replace('/', '_')}{'-hard' if tricky else ''}")
     kw = dict(workers=a.workers, rpm=a.rpm, max_tokens=a.max_tokens, price=a.price,
               meta={"provider": a.provider, "model": a.model, "base_url": run_model.base_url(a.provider)})
     ask = run_model.PROVIDERS[a.provider](a.model, a.max_tokens)
@@ -69,6 +73,9 @@ def main(argv: list[str] | None = None) -> None:
             return
         run_model.run(suite, out, ask, max_cost=cap, **kw)
 
+    if tricky:
+        print("\n" + hard.markdown([hard.HardRun(out, suite)]) + "\n\nDone.")
+        return
     r = report.Run(out, suite)
     if r.bases:
         print("\n" + report.markdown([r]))

@@ -54,6 +54,18 @@ python -m evals.report sketchbench-dev results/*/ --write                       
 - **A cut-off reply is not a wrong answer.** Current models think before they answer, and that counts against the token limit. Replies stopped by the limit are marked, asked again with a higher `--max-tokens`, and block publishing until then.
 - **Intervals that respect the design.** The three variants of a beam are related, so 300 answers are not 300 independent ones. Accuracies get Wilson intervals over beams, gaps Newcombe's interval for paired proportions, models are compared beam by beam with an exact sign test. In simulated benchmarks with known truth the 95 % intervals contain it at least 93 % of the time.
 
+### SketchBench hard
+
+The first model solved 297 of 300 beams, and its three mistakes were about reading, not statics. [`evals/hard.py`](evals/hard.py) builds 160 drawings around exactly that: six loads with many short steps, almost symmetrical loading, dimensions taken from both ends, and one dimension left to work out. Same prompt, same physics, same tolerance.
+
+![four kinds of hard drawings](docs/sketchbench-hard.png)
+
+```bash
+python -m evals.bench --level hard --provider gemini --model <model> --price 0,0 --rpm 8
+```
+
+The report recognises the known misreadings (left out a step, counted one twice, called it symmetrical, measured from the wrong end) by the wrong number they give. No model has been run on it yet.
+
 ### Results
 
 <!-- results:begin -->
