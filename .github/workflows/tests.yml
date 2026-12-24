@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install . pytest kaggle-benchmarks
-      - run: pytest -q tests/test_integrations.py
+      - run: pip install . pytest kaggle-benchmarks every-eval-ever
+      - run: pytest -q tests/test_integrations.py tests/test_paper.py
       - name: The installed Inspect task, with a model that is only played
         run: cd /tmp && inspect eval evals/sketchbench_hard --model mockllm/model -T n=1 --display plain

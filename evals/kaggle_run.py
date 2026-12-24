@@ -22,6 +22,7 @@ import shutil
 import time
 from pathlib import Path
 
+from . import compare as versus
 from . import hard, run_model
 
 
@@ -96,6 +97,8 @@ def compare(names: list[str], **options) -> None:
     folder = Path(options.get("folder", "."))
     if runs:
         print("\n" + hard.markdown(runs))
+        if done := versus.pairs(versus.load((folder / "results").iterdir())):
+            print("\n" + versus.markdown(done))          # once a model has seen the beams both ways
         print("\nAll replies:", shutil.make_archive(str(folder / "results"), "zip", folder, "results"))
 
 

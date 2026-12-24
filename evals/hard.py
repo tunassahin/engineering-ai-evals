@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -282,7 +283,7 @@ def render(t: HardTask, out_dir: str | Path) -> Path:
     return out
 
 
-def write_suite(n: int, seed: int, out: str | Path, text: bool = False) -> Path:
+def write_suite(n: int, seed: int, out: str | Path, text: bool = False, images: bool = True) -> Path:
     """images/, prompts.jsonl (no answers; ids are never sent to the model) and key.json. With text, no images."""
     out = Path(out)
     tasks = build_hard(n, seed)
@@ -293,7 +294,8 @@ def write_suite(n: int, seed: int, out: str | Path, text: bool = False) -> Path:
             if text:
                 f.write(json.dumps({"id": t.id, "prompt": f"{TEXT_PROMPT}\n\n{describe(t)}"}) + "\n")
                 continue
-            render(t, out / "images")
+            if images:
+                render(t, out / "images")
             f.write(json.dumps({"id": t.id, "image": f"images/{t.id}.png", "prompt": PROMPT}) + "\n")
     meta = {"suite": SUITES[text], "version": VERSION, "n": n, "seed": seed, "tasks": len(tasks),
             "rel_tol": REL_TOL, "units": ["kN", "kN*m"]}
@@ -305,9 +307,22 @@ def write_suite(n: int, seed: int, out: str | Path, text: bool = False) -> Path:
 # --- report ----------------------------------------------------------------------
 
 class HardRun:
-    def __init__(self, folder: str | Path, suite: str | Path):
+    """A run on the hard set, scored. The suite is only needed to check that it is the one the run was made with;
+    without a folder for it, the same suite is built again from its size and seed."""
+
+    def __init__(self, folder: str | Path, suite: str | Path | None = None):
         self.folder = Path(folder)
         self.meta = json.loads((self.folder / "meta.json").read_text())
+        if suite is None:
+            m = self.meta["suite_meta"]
+            if m["suite"] not in SUITES:
+                raise ValueError(f"{folder} is not a run on the hard set")
+            with tempfile.TemporaryDirectory() as d:
+                self._score(write_suite(m["n"], m["seed"], d, m["suite"] == SUITES[1], images=False), folder)
+        else:
+            self._score(suite, folder)
+
+    def _score(self, suite: str | Path, folder: str | Path) -> None:
         if self.meta["suite_sha256"] != _fingerprint(Path(suite)):
             raise ValueError(f"{folder} was run on another suite")
         m = json.loads((Path(suite) / "key.json").read_text())["meta"]
@@ -321,6 +336,7 @@ class HardRun:
         self.right |= {i: v["right"] for i, v in self.reviews.items()}
         self.complete = self.rows.keys() == self.tasks.keys()
         self.name = self.meta.get("model") or self.folder.name
+        self.text = m["suite"] == SUITES[1]
 
     def slip(self, i: str) -> str | None:
         """Which known misreading gives this wrong answer to within rounding, if any. Only a guess: the reply says what happened."""

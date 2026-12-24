@@ -16,6 +16,7 @@ Every reference answer is computed in code, so anyone can check it. The tasks, t
 | [`evals/sketchbench.py`](evals/sketchbench.py) | Scalable suite (original / perturbed / distractor) and its grader |
 | [`evals/run_model.py`](evals/run_model.py) · [`evals/bench.py`](evals/bench.py) | Runner for Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model, with a cost estimate and a cost limit |
 | [`evals/report.py`](evals/report.py) · [`evals/stats.py`](evals/stats.py) · [`evals/review.py`](evals/review.py) | Results with 95 % intervals, an error analysis, model-against-model tests, the figure, and the borderline answers a person has to read |
+| [`evals/compare.py`](evals/compare.py) · [`evals/examples.py`](evals/examples.py) · [`evals/eee.py`](evals/eee.py) | Drawing against words, examples for a paper, and export to a shared format |
 | [`METHODOLOGY.md`](METHODOLOGY.md) | How tasks are written, reviewed and graded, with the checklists |
 
 ## Original vs. perturbed
@@ -78,6 +79,7 @@ The report recognises known mistakes (called it symmetrical, right reaction at B
 
 ```bash
 python -m evals.bench --level hard --text --provider gemini --model <model> --price 0,0 --rpm 8
+python -m evals.compare results/*/          # beam by beam: wrong only from the drawing, only in words, or both ways
 ```
 
 ### Run it somewhere else
@@ -90,6 +92,15 @@ inspect eval evals/sketchbench_hard --model <provider>/<model>            # add 
 ```
 
 On [Kaggle Benchmarks](https://www.kaggle.com/benchmarks), with the models Kaggle offers there: open a [new task notebook](https://www.kaggle.com/benchmarks/tasks/new) and follow the four lines at the top of [`evals/kaggle_run.py`](evals/kaggle_run.py). The replies come back in the same format, so the same report scores them.
+
+### Pass the results on
+
+```bash
+python -m evals.examples results/*/ --kind almost --n 12 --out examples    # figures, CSV and LaTeX for an appendix
+python -m evals.eee results/*/ --out eee                                   # the Every Eval Ever format, with every reply
+```
+
+[Every Eval Ever](https://github.com/evaleval/every_eval_ever) is a shared database of evaluation results. Both runs in this repo pass its validator; they have not been submitted yet.
 
 ### Results
 
