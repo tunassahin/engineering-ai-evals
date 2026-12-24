@@ -1,6 +1,8 @@
 import itertools
 import json
 import random
+from collections import Counter
+from pathlib import Path
 
 import pytest
 
@@ -50,7 +52,7 @@ def test_every_kind_keeps_its_promise():
 def test_the_expected_misreading_never_passes():
     for t in TASKS:
         m, right = hard.misreadings(t), list(t.answers)
-        for name in ("called it symmetrical", "measured from the wrong end"):
+        for name in ("called it symmetrical", "measured from the wrong end", "put the next number into the gap"):
             assert not any(_ok(list(a), right) for a in m.get(name, []))
         short = [i for i, s in enumerate(hard.steps(t)) if (i == t.blank if t.variant == "missing" else s <= 0.5)]
         if t.variant in ("crowded", "missing"):
@@ -120,3 +122,31 @@ def test_bench_runs_the_hard_level(tmp_path, monkeypatch, capsys):
     bench.main(["--level", "hard", "--provider", "gemini", "--model", "m", "--price", "0,0", "--n", "2",
                 "--suite", str(tmp_path / "s"), "--out", str(tmp_path / "o")])
     assert "8 of 8" in capsys.readouterr().out
+
+
+RUN = Path(__file__).resolve().parent.parent / "results" / "gemini-3.5-flash-lite-hard"
+
+
+def test_the_published_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(hard, "_fingerprint", lambda _: json.loads((RUN / "meta.json").read_text())["suite_sha256"])   # no need to draw 160 figures
+    monkeypatch.setattr(hard, "render", lambda *_: None)
+    s = hard.write_suite(40, 2028, tmp_path)
+    r = hard.HardRun(RUN, s)
+    assert r.complete and r.borderline == {"sh2028-crowded-021", "sh2028-crowded-037"} == set(r.reviews)
+    got = {k: sum(ok for i, ok in r.right.items() if r.tasks[i].variant == k) for k in hard.KINDS}
+    assert got == {"crowded": 32, "almost": 21, "baselines": 39, "missing": 30}
+    slips = Counter(r.slip(i) for i, ok in r.right.items() if not ok)
+    assert slips["right reaction at B, then A = B"] == 9 and slips["called it symmetrical"] == 7
+    # the table in the README and the notes say what the raw replies say
+    row = next(x for x in hard.markdown([r]).splitlines() if x.startswith("| gemini"))
+    assert row in (RUN.parent.parent / "README.md").read_text()
+    notes = (RUN / "NOTES.md").read_text()
+    assert all(i[-3:] in notes for i, ok in r.right.items() if not ok)
+
+
+def test_half_a_symmetry_is_recognised():
+    """R_B from the figure and R_A = R_B on top: the two reactions no longer add up to the load."""
+    for t in by("almost"):
+        rb = t.answers[0]
+        for a in hard.misreadings(t)["right reaction at B, then A = B"]:
+            assert a[0] == rb and 2 * rb != pytest.approx(sum(ld.p for ld in t.loads), rel=1e-3)

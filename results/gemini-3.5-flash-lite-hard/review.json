@@ -1,0 +1,10 @@
+{
+ "sh2028-crowded-037": {
+  "right": false,
+  "why": "It read every load and distance right, then added the moments about A to 290 instead of 292, so both numbers are off."
+ },
+ "sh2028-crowded-021": {
+  "right": false,
+  "why": "Method and reading are right. It worked out the largest moment as 122.7 - 40.5 - 8 - 26.25 = 47.45, but that is 47.95."
+ }
+}

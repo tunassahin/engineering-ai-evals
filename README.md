@@ -64,7 +64,15 @@ The first model solved 296 of 300 beams, and three of its four mistakes were abo
 python -m evals.bench --level hard --provider gemini --model <model> --price 0,0 --rpm 8
 ```
 
-The report recognises the known misreadings (left out a step, counted one twice, called it symmetrical, measured from the wrong end) by the wrong number they give. No model has been run on it yet.
+SketchBench hard v0.1, seed 2028: 40 drawings of each kind, both numbers within ±2 %. 95 % intervals in brackets.
+
+| Model | Six loads, many short steps | Almost symmetrical | Dimensions from both ends | One dimension to work out | All |
+|---|---|---|---|---|---|
+| gemini-3.5-flash-lite | 32 of 40 (65–90 %) | 21 of 40 (37–67 %) | 39 of 40 (87–100 %) | 30 of 40 (60–86 %) | 122 of 160 (69–82 %) |
+
+The first model read most of these drawings and then made something else of them. In 17 of its 19 wrong answers on the almost symmetrical ones it called the loading symmetrical, 15 times right after listing distances that say otherwise. Nine times it had the right reaction at B on paper and gave support A the same, so the two no longer added up to the load. All 38 wrong answers are sorted in the [notes](results/gemini-3.5-flash-lite-hard/NOTES.md).
+
+The report recognises known mistakes (called it symmetrical, right reaction at B and then A = B, left out a step, put the next number into the gap) by the wrong numbers they give.
 
 ### Results
 
@@ -127,7 +135,7 @@ The tests also check the tasks themselves:
 - More figure types: free-body diagrams, gear trains, P&ID-style piping sketches
 - ~~Distractor perturbations (change a label that should *not* affect the answer)~~ done in SketchBench
 - ~~Real model results on the SketchBench dev set~~ first one done; more models next
-- Harder figures: the first model tried solves 296 of 300 beams, so this set can no longer tell good models apart
+- ~~Harder figures~~ SketchBench hard: the same model drops from 296 of 300 to 122 of 160
 - Model-judge grading of reasoning traces against the rubrics
 
 ## License

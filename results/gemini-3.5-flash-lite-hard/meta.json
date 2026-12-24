@@ -1,0 +1,32 @@
+{
+ "provider": "gemini",
+ "model": "gemini-3.5-flash-lite",
+ "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+ "suite": "sketchbench-hard",
+ "suite_sha256": "fa786fa5e086e616",
+ "format": "Show your working briefly, then end with one final line of the form\nANSWER: <reaction at B in kN>, <maximum bending moment in kN*m>",
+ "max_tokens": 16000,
+ "price_usd_per_mtok": [
+  0.0,
+  0.0
+ ],
+ "suite_meta": {
+  "suite": "sketchbench-hard",
+  "version": "0.1",
+  "n": 40,
+  "seed": 2028,
+  "tasks": 160,
+  "rel_tol": 0.02,
+  "units": [
+   "kN",
+   "kN*m"
+  ]
+ },
+ "finished": "2026-12-24T08:36:29Z",
+ "tokens_in": 189360,
+ "tokens_out": 182142,
+ "cost_usd": 0.0,
+ "served_by": [
+  "gemini-3.5-flash-lite"
+ ]
+}

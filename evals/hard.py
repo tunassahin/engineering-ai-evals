@@ -77,17 +77,30 @@ def misreadings(t: HardTask) -> dict[str, list[tuple[float, float]]]:
            "counted a step twice": [_from_steps(t, st[:i] + [2 * s] + st[i + 1:]) for i, s in enumerate(st)]}
     if t.variant == "almost":
         out["called it symmetrical"] = [(W / 2, m) for m in (_mirror(t).max_moment, _moment_with(t, W / 2))]
+        rb = t.answers[0]           # worked out from the figure, and then R_A = R_B, so that they no longer add up to W
+        out["right reaction at B, then A = B"] = [(rb, _moment_left(t, rb, x)) for x in (*(ld.x for ld in t.loads), t.span / 2)]
     if t.variant == "baselines":
         k = len(t.loads) - t.from_b
         moved = tuple(sorted((*t.loads[:k], *(Load(ld.p, t.span - ld.x) for ld in t.loads[k:])), key=lambda ld: ld.x))
         out["measured from the wrong end"] = [BeamTask("", t.span, moved, "").answers]
+    if t.variant == "missing" and t.blank < len(t.loads):
+        x, slid = 0.0, []           # the numbers that are there, used one after the other as if there were no gap
+        for ld, s in zip(t.loads, st[:t.blank] + st[t.blank + 1:]):
+            x += s
+            slid.append(Load(ld.p, x))
+        out["put the next number into the gap"] = [BeamTask("", t.span, tuple(slid), "").answers]
     return out
 
 
+def _moment_left(t: BeamTask, ra: float, x: float) -> float:
+    """The moment at x for this reaction at A, worked out from the left."""
+    return ra * x - sum(o.p * (x - o.x) for o in t.loads if o.x < x)
+
+
 def _moment_with(t: BeamTask, rb: float) -> float:
-    """Largest moment under a load if someone takes R_B = rb and works in from both ends."""
+    """Largest moment under a load if someone takes R_B = rb and works in from the left."""
     ra = sum(ld.p for ld in t.loads) - rb
-    return max(ra * ld.x - sum(o.p * (ld.x - o.x) for o in t.loads if o.x < ld.x) for ld in t.loads)
+    return max(_moment_left(t, ra, ld.x) for ld in t.loads)
 
 
 def _mirror(t: BeamTask) -> BeamTask:
@@ -278,7 +291,7 @@ class HardRun:
         self.name = self.meta.get("model") or self.folder.name
 
     def slip(self, i: str) -> str | None:
-        """Which known misreading gives exactly this wrong answer, if any."""
+        """Which known misreading gives this wrong answer to within rounding, if any. Only a guess: the reply says what happened."""
         if self.right[i]:
             return None
         r, t = self.rows[i], self.tasks[i]
@@ -286,12 +299,11 @@ class HardRun:
             return "cut off"
         if r["parsed"] is None:
             return "no answer"
-        tol = CLOSE if i in self.reviews else REL_TOL
         for name, answers in reversed(list(misreadings(t).items())):      # the kind's own trap first
-            if any(_ok(r["parsed"], list(a), tol) for a in answers):
+            if any(_ok(r["parsed"], list(a), CLOSE) for a in answers):
                 return name
         if name := next((n for n, k in (("only the moment wrong", 0), ("only the reaction wrong", 1))
-                         if _ok([r["parsed"][k]], [t.answers[k]], tol)), None):
+                         if _ok([r["parsed"][k]], [t.answers[k]], CLOSE)), None):
             return name
         return "something else"
 
@@ -319,7 +331,7 @@ def markdown(runs: list[HardRun]) -> str:
     for r in runs:
         slips = [s for i in r.rows if (s := r.slip(i))]
         if slips:
-            out += ["", f"**What {r.name} got wrong**", ""]
+            out += ["", f"**What {r.name} got wrong**, going by the numbers it gave", ""]
             out += [f"- {s}: {slips.count(s)}" for s in sorted(set(slips), key=lambda s: -slips.count(s))]
     return "\n".join(out)
 
