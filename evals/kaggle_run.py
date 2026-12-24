@@ -2,6 +2,7 @@
 
 In a notebook from https://www.kaggle.com/benchmarks/tasks/new, with the internet switched on:
 
+    !pip install -q matplotlib==3.11.2                    # draws the beams; Kaggle does not have it
     !pip install -q --no-deps git+https://github.com/tunassahin/engineering-ai-evals@<commit>
     from evals import kaggle_run
     kaggle_run.models()                                   # what can be tested here
