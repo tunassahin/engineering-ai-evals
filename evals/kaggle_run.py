@@ -19,7 +19,9 @@ and Kaggle counts the calls against your quota.
 import base64
 import contextvars
 import json
+import queue
 import shutil
+import threading
 import time
 from pathlib import Path
 
@@ -36,8 +38,31 @@ def _bench():
     return kaggle_benchmarks
 
 
-def ask_with(llm, retries: int = 4, wait: float = 10) -> run_model.Ask:
-    """The model that Kaggle hands over, as an `Ask`. Every task is a conversation of its own."""
+def _within(seconds: float, f, *args):
+    """f(*args), or TimeoutError: a request that never comes back must not hold up the night."""
+    box = queue.SimpleQueue()
+
+    def go():
+        try:
+            box.put((f(*args), None))
+        except BaseException as e:
+            box.put((None, e))
+    threading.Thread(target=go, daemon=True).start()
+    try:
+        value, error = box.get(timeout=seconds)
+    except queue.Empty:
+        raise TimeoutError(f"no answer within {seconds:g} s") from None
+    if error:
+        raise error
+    return value
+
+
+def ask_with(llm, retries: int = 4, wait: float = 10, patience: float = 480) -> run_model.Ask:
+    """The model that Kaggle hands over, as an `Ask`. Every task is a conversation of its own.
+
+    Errors are tried again `retries` times, silence for `patience` seconds only once, and a
+    model that isn't there (or refuses the request as such) not at all.
+    """
     from kaggle_benchmarks import chats
     from kaggle_benchmarks.content_types import images
     here = contextvars.copy_context()          # worker threads start without the notebook's context
@@ -50,17 +75,25 @@ def ask_with(llm, retries: int = 4, wait: float = 10) -> run_model.Ask:
         return run_model.Reply(text or "", model=llm.name, tokens_in=u.input_tokens or 0, tokens_out=u.output_tokens or 0)
 
     def ask(prompt: str, png: bytes | None) -> run_model.Reply:
+        silent, more = 0, " Run the same cell again to go on."
         for attempt in range(retries + 1):
             try:
-                reply = here.copy().run(once, prompt, png)
+                reply = _within(patience, here.copy().run, once, prompt, png)
                 if reply.text.strip():
                     return reply
                 problem = "empty reply"        # the proxy sometimes returns no choices
+            except TimeoutError as e:
+                problem, silent = e, silent + 1
+                if silent > 1:
+                    break
             except Exception as e:             # whatever the provider behind the proxy raises
                 problem = e
+                if getattr(e, "status_code", None) in (400, 401, 403, 404):
+                    more = " Not tried again."
+                    break
             if attempt < retries:
                 time.sleep(wait * 2 ** attempt)
-        raise SystemExit(f"{llm.name}: {problem}. Out of quota? Run the same cell again to go on.")
+        raise SystemExit(f"{llm.name}: {problem}.{more}")
     return ask
 
 
@@ -92,7 +125,9 @@ def compare(names: list[str], **options) -> None:
     for m in names:
         print(f"\n== {m}", flush=True)
         try:
-            runs.append(run(llms[m], **options))
+            runs.append(r := run(llms[m], **options))
+            if n := len(r.rows):
+                print(f"{n} of {len(r.tasks)} answered, {r.meta['tokens_out'] // n} output tokens each")
         except SystemExit as e:
             print(e)
     folder = Path(options.get("folder", "."))

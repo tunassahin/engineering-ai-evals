@@ -122,3 +122,32 @@ def test_kaggle_task_score(tasks, tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="only"):
         t.func(None)
     assert os.path.isdir(tmp_path)
+
+
+def test_kaggle_silence_and_missing_models(monkeypatch):
+    pytest.importorskip("kaggle_benchmarks")
+    import threading
+    import types
+
+    from evals import kaggle_run
+    monkeypatch.setattr(kaggle_run.time, "sleep", lambda s: None)
+    calls = []
+
+    class Gone(Exception):
+        status_code = 404
+
+    def llm(name, prompt):
+        def counted(*a, **k):
+            calls.append(name)
+            return prompt()
+        return types.SimpleNamespace(name=name, prompt=counted)
+
+    def gone():
+        raise Gone("model not found")
+    with pytest.raises(SystemExit, match="lab/gone: model not found. Not tried again."):
+        kaggle_run.ask_with(llm("lab/gone", gone))("q", None)
+    never = threading.Event()
+    with pytest.raises(SystemExit, match="lab/silent: no answer within 0.05 s. Run the same cell again"):
+        kaggle_run.ask_with(llm("lab/silent", never.wait), patience=0.05)("q", None)
+    never.set()
+    assert calls == ["lab/gone", "lab/silent", "lab/silent"]
