@@ -67,7 +67,7 @@ class Reply:
     tokens_out: int = 0          # thinking included: it is billed as output
 
 
-Ask = Callable[[str, bytes], "Reply | str"]   # (prompt, png bytes) -> reply
+Ask = Callable[[str, "bytes | None"], "Reply | str"]   # (prompt, png bytes or None for a task in words) -> reply
 
 
 def _post(url: str, headers: dict, body: dict, timeout: float = 600) -> dict:
@@ -103,12 +103,11 @@ def anthropic(model: str, max_tokens: int) -> Ask:
     key = os.environ.get("ANTHROPIC_API_KEY") or sys.exit("set ANTHROPIC_API_KEY")
     base = base_url("anthropic")
 
-    def ask(prompt: str, png: bytes) -> Reply:
+    def ask(prompt: str, png: bytes | None) -> Reply:
+        figure = [{"type": "image", "source": {"type": "base64", "media_type": "image/png",
+                                               "data": base64.b64encode(png).decode()}}] if png else []
         body = {"model": model, "max_tokens": max_tokens, "messages": [{
-            "role": "user", "content": [
-                {"type": "image", "source": {"type": "base64", "media_type": "image/png",
-                                             "data": base64.b64encode(png).decode()}},
-                {"type": "text", "text": prompt}]}]}
+            "role": "user", "content": [*figure, {"type": "text", "text": prompt}]}]}
         r = _post(f"{base}/messages", {"x-api-key": key, "anthropic-version": "2023-06-01"}, body)
         u, stop = r.get("usage", {}), r.get("stop_reason") or ""
         return Reply("".join(c.get("text", "") for c in r.get("content", [])
@@ -124,12 +123,11 @@ def _chat(provider: str, key_name: str) -> Callable[[str, int], Ask]:
         key = os.environ.get(key_name) or sys.exit(f"set {key_name}")
         base = base_url(provider)
 
-        def ask(prompt: str, png: bytes) -> Reply:
-            url = "data:image/png;base64," + base64.b64encode(png).decode()
+        def ask(prompt: str, png: bytes | None) -> Reply:
+            figure = [{"type": "image_url", "image_url": {
+                "url": "data:image/png;base64," + base64.b64encode(png).decode()}}] if png else []
             body = {"model": model, "max_completion_tokens": max_tokens, "messages": [{
-                "role": "user", "content": [
-                    {"type": "text", "text": prompt},
-                    {"type": "image_url", "image_url": {"url": url}}]}]}
+                "role": "user", "content": [{"type": "text", "text": prompt}, *figure]}]}
             r = _post(f"{base}/chat/completions", {"authorization": f"Bearer {key}"}, body)
             choice, u = r["choices"][0], r.get("usage") or {}
             stop, tin = choice.get("finish_reason") or "", u.get("prompt_tokens", 0)
@@ -238,7 +236,7 @@ def run(suite: str | Path, out: str | Path, ask: Ask, *, limit: int | None = Non
         if stop.is_set():
             return
         t0 = time.monotonic()
-        reply = ask(it["prompt"] + FORMAT, (suite / it["image"]).read_bytes())
+        reply = ask(it["prompt"] + FORMAT, (suite / it["image"]).read_bytes() if it.get("image") else None)
         if isinstance(reply, str):
             reply = Reply(reply)
         parsed = None if reply.truncated else parse_answer(reply.text)

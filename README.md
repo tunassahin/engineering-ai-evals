@@ -74,6 +74,23 @@ The first model read most of these drawings and then made something else of them
 
 The report recognises known mistakes (called it symmetrical, right reaction at B and then A = B, left out a step, put the next number into the gap) by the wrong numbers they give.
 
+**The same beams in words.** With `--text` the model gets the same loads and the same dimensions in a list, and no drawing. A beam that it solves in words and not from the drawing is a reading problem. One that it gets wrong both ways isn't. No model has been run on this version yet.
+
+```bash
+python -m evals.bench --level hard --text --provider gemini --model <model> --price 0,0 --rpm 8
+```
+
+### Run it somewhere else
+
+With [Inspect AI](https://inspect.aisi.org.uk), on any model it supports:
+
+```bash
+pip install "engineering-ai-evals @ git+https://github.com/tunassahin/engineering-ai-evals"
+inspect eval evals/sketchbench_hard --model <provider>/<model>            # add -T text=true for the beams in words
+```
+
+On [Kaggle Benchmarks](https://www.kaggle.com/benchmarks), with the models Kaggle offers there: open a [new task notebook](https://www.kaggle.com/benchmarks/tasks/new) and follow the four lines at the top of [`evals/kaggle_run.py`](evals/kaggle_run.py). The replies come back in the same format, so the same report scores them.
+
 ### Results
 
 <!-- results:begin -->
@@ -128,6 +145,7 @@ The tests also check the tasks themselves:
 - task generation is deterministic, and every perturbed twin really changes the answer
 - the grader detects an image-ignoring model (perturbation gap = 1.0)
 - SketchBench: every variant satisfies equilibrium, twins move both answers by > 10 %, distractors keep the beam and the answers, prompt files carry no answers or variant labels, no beam appears twice, the answer parser refuses to guess
+- the hard set in words carries exactly the numbers of the drawing, and the same one is missing; the Inspect task and the Kaggle runner are tested with played models
 - the whole path runs over real HTTP against a local server that speaks the providers' formats and plays models with known behaviour: rate limits, cut-off replies, the cost limit, resuming, a key that never reaches a file, and every kind of error the report tells apart
 
 ## Roadmap

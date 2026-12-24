@@ -6,3 +6,5 @@ prompts.jsonl
 # generated SketchBench suites (rebuild them from n and seed)
 sketchbench-*/
 .venv/
+*.egg-info/
+build/

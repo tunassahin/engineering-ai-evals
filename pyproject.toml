@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "engineering-ai-evals"
+version = "0.3.0"
+description = "Mechanical engineering benchmarks for AI models: text tasks, and beam drawings whose values appear only in the figure"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Tuna Şahin" }]
+dependencies = ["numpy>=1.24", "matplotlib>=3.7", "inspect_ai>=0.3.200"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://tunasahin.com/projects/engineering-ai-evals/"
+Source = "https://github.com/tunassahin/engineering-ai-evals"
+
+[project.entry-points.inspect_ai]
+evals = "evals.inspect_task"
+
+[tool.setuptools]
+packages = ["evals"]

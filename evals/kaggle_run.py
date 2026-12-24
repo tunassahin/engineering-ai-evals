@@ -1,0 +1,114 @@
+"""SketchBench hard on Kaggle Benchmarks, with the models that Kaggle offers there.
+
+In a notebook from https://www.kaggle.com/benchmarks/tasks/new, with the internet switched on:
+
+    !pip install -q --no-deps git+https://github.com/tunassahin/engineering-ai-evals@<commit>
+    from evals import kaggle_run
+    kaggle_run.models()                                   # what can be tested here
+    kaggle_run.compare(["<model>", "<model>"], limit=3)   # a trial
+    kaggle_run.compare(["<model>", "<model>"])            # goes on from the trial
+
+Every reply is kept in the format of `run_model`, so `evals.hard report` scores a
+run from here like any other. The folder `results` ends up in the notebook's
+output as results.zip. No API key is needed: the notebook brings its own access,
+and Kaggle counts the calls against your quota.
+"""
+
+# no "from __future__ import annotations" here: Kaggle reads the return type of a task to know how to score it
+import base64
+import contextvars
+import json
+import shutil
+import time
+from pathlib import Path
+
+from . import hard, run_model
+
+
+def _bench():
+    try:
+        import kaggle_benchmarks
+    except ImportError:
+        raise SystemExit("kaggle_benchmarks is missing: open the notebook from "
+                         "https://www.kaggle.com/benchmarks/tasks/new") from None
+    return kaggle_benchmarks
+
+
+def ask_with(llm, retries: int = 4, wait: float = 10) -> run_model.Ask:
+    """The model that Kaggle hands over, as an `Ask`. Every task is a conversation of its own."""
+    from kaggle_benchmarks import chats
+    from kaggle_benchmarks.content_types import images
+    here = contextvars.copy_context()          # worker threads start without the notebook's context
+
+    def once(prompt: str, png: bytes | None) -> run_model.Reply:
+        with chats.new("beam") as chat:
+            figure = {"image": images.from_base64(base64.b64encode(png), "png")} if png else {}
+            text = llm.prompt(prompt, temperature=None, **figure)      # None: the model's own setting
+            u = chat.usage
+        return run_model.Reply(text or "", model=llm.name, tokens_in=u.input_tokens or 0, tokens_out=u.output_tokens or 0)
+
+    def ask(prompt: str, png: bytes | None) -> run_model.Reply:
+        for attempt in range(retries + 1):
+            try:
+                reply = here.copy().run(once, prompt, png)
+                if reply.text.strip():
+                    return reply
+                problem = "empty reply"        # the proxy sometimes returns no choices
+            except Exception as e:             # whatever the provider behind the proxy raises
+                problem = e
+            if attempt < retries:
+                time.sleep(wait * 2 ** attempt)
+        raise SystemExit(f"{llm.name}: {problem}. Out of quota? Run the same cell again to go on.")
+    return ask
+
+
+def models() -> list[str]:
+    """The names that `compare` takes."""
+    names = sorted(_bench().llms)
+    print("\n".join(names) or "No models here: is this a Benchmarks notebook?")
+    return names
+
+
+def run(llm, *, text: bool = False, n: int = 40, seed: int = 2028, limit: int | None = None,
+        workers: int = 4, folder: str | Path = ".") -> hard.HardRun:
+    """One model on the whole set, or on up to `limit` more tasks. Goes on where it stopped."""
+    folder = Path(folder)
+    suite = folder / hard.SUITES[text]
+    if not (suite / "key.json").exists():
+        hard.write_suite(n, seed, suite, text)
+    out = folder / "results" / f"{llm.name.replace('/', '_')}-hard{'-text' if text else ''}"
+    run_model.run(suite, out, ask_with(llm), limit=limit, workers=workers,
+                  meta={"provider": "kaggle", "model": llm.name})
+    return hard.HardRun(out, suite)
+
+
+def compare(names: list[str], **options) -> None:
+    """Several models after another, then one table and results.zip. A model that fails doesn't stop the others."""
+    llms, runs = _bench().llms, []
+    if unknown := [m for m in names if m not in llms]:
+        raise SystemExit(f"not offered here: {', '.join(unknown)}. See kaggle_run.models().")
+    for m in names:
+        print(f"\n== {m}", flush=True)
+        try:
+            runs.append(run(llms[m], **options))
+        except SystemExit as e:
+            print(e)
+    folder = Path(options.get("folder", "."))
+    if runs:
+        print("\n" + hard.markdown(runs))
+        print("\nAll replies:", shutil.make_archive(str(folder / "results"), "zip", folder, "results"))
+
+
+def task(text: bool = False):
+    """The set as one Kaggle task, scored with the share of right answers, for a public leaderboard there."""
+    def score(llm) -> float:
+        r = run(llm, text=text)
+        if not r.complete:
+            raise RuntimeError(f"only {len(r.rows)} of {len(r.tasks)} tasks were answered")
+        kinds = {k: sum(ok for i, ok in r.right.items() if r.tasks[i].variant == k) for k in hard.KINDS}
+        print(json.dumps(kinds))
+        return sum(r.right.values()) / len(r.right)
+
+    name = "SketchBench hard" + (" in words" if text else "")
+    return _bench().task(name=name, description="160 beam drawings built around ways to misread a figure: "
+                         "reaction at B and largest bending moment, both within 2 %.")(score)

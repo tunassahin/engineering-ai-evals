@@ -17,6 +17,9 @@ misreading would give is far outside the tolerance, and `slip` recognises it.
 
     python -m evals.bench --level hard --provider gemini --model <model> --price 0,0 --rpm 8
     python -m evals.hard report sketchbench-hard results/<model>-hard
+
+With ``--text`` the same 160 beams are given in words, with the same numbers and
+nothing drawn. A mistake that is still there in words is not about seeing.
 """
 
 from __future__ import annotations
@@ -42,6 +45,7 @@ SAYS = {
     "missing": "one dimension to work out",
 }
 _P = (4, 5, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20)
+SUITES = ("sketchbench-hard", "sketchbench-hard-text")
 FAR = 2.5 * REL_TOL             # a trap answer is at least this far from the right one
 
 
@@ -169,6 +173,31 @@ def build_hard(n: int, seed: int) -> list[HardTask]:
     return out
 
 
+# --- the same task in words ------------------------------------------------------
+
+TEXT_PROMPT = PROMPT.replace("The figure shows a simply supported beam with a pin at A and a roller at B.",
+                             "A simply supported beam has a pin at A and a roller at B.") \
+                    .replace("the loads and dimensions shown in the figure", "the loads and dimensions given below")
+
+
+def describe(t: HardTask) -> str:
+    """Exactly what the drawing says, no more: the same numbers, and the same one missing."""
+    n, st = len(t.loads), steps(t)
+    out = ["Point loads, all vertical and downward, in order from A to B: "
+           + ", ".join(f"load {i} is {ld.p:g} kN" for i, ld in enumerate(t.loads, 1)) + "."]
+    if t.variant == "baselines":
+        k = n - t.from_b
+        dims = [f"A to load {i}: {ld.x:g} m" for i, ld in enumerate(t.loads[:k], 1)]
+        dims += [f"load {i} to B: {t.span - ld.x:g} m" for i, ld in enumerate(t.loads[k:], k + 1)]
+    else:
+        ends = ["A", *(f"load {i}" for i in range(1, n + 1)), "B"]
+        dims = [f"{a} to {b}: " + ("not given" if i == t.blank else f"{s:g} m")
+                for i, (a, b, s) in enumerate(zip(ends, ends[1:], st))]
+    if t.variant in ("baselines", "missing"):
+        dims.append(f"A to B: {t.span:g} m")
+    return "\n".join([*out, "Dimensions along the beam:", *(f"- {d}" for d in dims)])
+
+
 # --- drawing ---------------------------------------------------------------------
 
 def draw(t: HardTask):
@@ -253,17 +282,20 @@ def render(t: HardTask, out_dir: str | Path) -> Path:
     return out
 
 
-def write_suite(n: int, seed: int, out: str | Path) -> Path:
-    """images/, prompts.jsonl (no answers; ids are never sent to the model) and key.json."""
+def write_suite(n: int, seed: int, out: str | Path, text: bool = False) -> Path:
+    """images/, prompts.jsonl (no answers; ids are never sent to the model) and key.json. With text, no images."""
     out = Path(out)
     tasks = build_hard(n, seed)
     order = random.Random(seed).sample(tasks, len(tasks))
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "prompts.jsonl", "w") as f:
         for t in order:
+            if text:
+                f.write(json.dumps({"id": t.id, "prompt": f"{TEXT_PROMPT}\n\n{describe(t)}"}) + "\n")
+                continue
             render(t, out / "images")
             f.write(json.dumps({"id": t.id, "image": f"images/{t.id}.png", "prompt": PROMPT}) + "\n")
-    meta = {"suite": "sketchbench-hard", "version": VERSION, "n": n, "seed": seed, "tasks": len(tasks),
+    meta = {"suite": SUITES[text], "version": VERSION, "n": n, "seed": seed, "tasks": len(tasks),
             "rel_tol": REL_TOL, "units": ["kN", "kN*m"]}
     key = {t.id: {"variant": t.variant, "answers": [round(a, 6) for a in t.answers]} for t in tasks}
     (out / "key.json").write_text(json.dumps({"meta": meta, "key": key}, indent=1) + "\n")
@@ -279,7 +311,7 @@ class HardRun:
         if self.meta["suite_sha256"] != _fingerprint(Path(suite)):
             raise ValueError(f"{folder} was run on another suite")
         m = json.loads((Path(suite) / "key.json").read_text())["meta"]
-        if m["suite"] != "sketchbench-hard" or m["version"] != VERSION:
+        if m["suite"] not in SUITES or m["version"] != VERSION:
             raise ValueError("not a SketchBench hard suite of this version")
         self.tasks = {t.id: t for t in build_hard(m["n"], m["seed"])}
         self.rows = {r["id"]: r for r in read_raw(self.folder / "raw.jsonl")}
@@ -310,7 +342,9 @@ class HardRun:
 
 def markdown(runs: list[HardRun]) -> str:
     m = runs[0].meta["suite_meta"]
-    out = [f"SketchBench hard v{m['version']}, seed {m['seed']}: {m['n']} drawings of each kind, both numbers within "
+    words = m["suite"] == SUITES[1]
+    out = [f"SketchBench hard v{m['version']}, seed {m['seed']}: {m['n']} "
+           f"{'beams of each kind, given in words' if words else 'drawings of each kind'}, both numbers within "
            f"±{100 * m['rel_tol']:g} %. 95 % intervals in brackets.", "",
            "| Model | " + " | ".join(SAYS[k].capitalize() for k in KINDS) + " | All |", "|---|" + "---|" * (len(KINDS) + 1)]
 
@@ -343,13 +377,14 @@ def main(argv: list[str] | None = None) -> None:
     b = sub.add_parser("build", help="generate a suite")
     b.add_argument("--n", type=int, default=40, help="drawings of each kind")
     b.add_argument("--seed", type=int, default=2028)
-    b.add_argument("--out", default="sketchbench-hard")
+    b.add_argument("--text", action="store_true", help="the same beams in words, without a drawing")
+    b.add_argument("--out")
     r = sub.add_parser("report", help="score finished runs")
     r.add_argument("suite")
     r.add_argument("runs", nargs="+")
     a = ap.parse_args(argv)
     if a.cmd == "build":
-        print("wrote", write_suite(a.n, a.seed, a.out))
+        print("wrote", write_suite(a.n, a.seed, a.out or SUITES[a.text], a.text))
     else:
         print(markdown([HardRun(f, a.suite) for f in a.runs]))
 
