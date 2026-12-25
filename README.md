@@ -98,7 +98,16 @@ Right answers from the drawing → for the same beams in words, of 40 per kind:
 | anthropic/claude-haiku-5-5 | 36 → 38 | 34 → 35 | 38 → 40 | 38 → 39 | 146 → 152 |
 | google/gemini-3.5-flash-lite | 37 → 37 | 20 → 22 | 36 → 38 | 32 → 39 | 125 → 136 |
 
-The symmetry mistake doesn't need a drawing. Flash-Lite gets 20 of the almost symmetrical beams wrong from the figure and 18 from the list, 12 of them the same beams. The missing dimension looks different: from the drawing Flash-Lite puts the next number into the gap 8 times, and in words never. But the list says "not given" where the drawing only has no number, so the hint may explain some of that. `--marked` draws those 40 beams again with a question mark in the gap, to tell the two apart. No results for it yet. Details in the [notes](results/NOTES-kaggle.md).
+The symmetry mistake doesn't need a drawing. Flash-Lite gets 20 of the almost symmetrical beams wrong from the figure and 18 from the list, 12 of them the same beams. The missing dimension is different: from the drawing Flash-Lite puts the next number into the gap 8 times, and in words never. The list says "not given" where the drawing only has no number, so `--marked` draws those 40 beams again with a question mark in the gap. That is enough:
+
+| Right answers of 40, one dimension missing | Drawing | Same drawing, "?" in the gap | In words |
+|---|---|---|---|
+| google/gemini-3.5-flash-lite | 32 | 37 | 39 |
+| openai/gpt-6-luna | 31 | 37 | 37 |
+| anthropic/claude-haiku-5-5 | 38 | 39 | 39 |
+| of 120, loads misplaced because of the gap | 16 | 1 | |
+
+The models can read the figure and work out the missing length. They don't notice that a number is missing. Details in the [notes](results/NOTES-kaggle.md).
 
 ```bash
 python -m evals.bench --level hard --text --provider gemini --model <model> --price 0,0 --rpm 8

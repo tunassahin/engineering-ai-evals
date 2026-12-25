@@ -197,6 +197,20 @@ def test_the_runs_in_words(tmp_path, monkeypatch):
         assert f"| {r.name.removesuffix('@default')} | {row} |" in readme
 
 
+def test_the_runs_with_a_question_mark():
+    readme = (RUN.parent.parent / "README.md").read_text()
+    folders = sorted(p.parent for p in RUN.parent.glob("*-hard-marked/raw.jsonl"))
+    assert len(folders) == 3
+    for f in folders:
+        stem, n = f.name.removesuffix("-marked"), []
+        for name in (stem, f.name, stem + "-text"):
+            r = hard.HardRun(f.with_name(name))
+            assert r.complete and r.borderline == set(r.reviews)
+            n.append(sum(ok for i, ok in r.right.items() if r.tasks[i].variant == "missing"))
+        assert f"| {r.name} | {n[0]} | {n[1]} | {n[2]} |" in readme
+        assert not any(hard.HardRun(f).slip(i) == "put the next number into the gap" for i in hard.HardRun(f).right)
+
+
 def test_half_a_symmetry_is_recognised():
     """R_B from the figure and R_A = R_B on top: the two reactions no longer add up to the load."""
     for t in by("almost"):

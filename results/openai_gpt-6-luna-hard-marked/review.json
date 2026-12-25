@@ -1,0 +1,10 @@
+{
+ "sh2028-missing-016": {
+  "right": false,
+  "why": "Positions and method are right. It adds the moments about A to 170, and 15 + 31.5 + 80 + 44 is 170.5, so both numbers are off."
+ },
+ "sh2028-missing-024": {
+  "right": false,
+  "why": "It works out the missing 1 m and has every load in the right place. It adds the moments about A to 171, and 17.5 + 40 + 90 + 24 is 171.5."
+ }
+}

@@ -54,6 +54,28 @@ it got 7 of the same 8 beams wrong. gpt-6-luna misplaces the loads in 6 of its 9
 Three answers in words were borderline. All three count as wrong, reasons in the `review.json` files: two slips in adding up,
 and one largest moment taken at mid-span "due to the symmetry". Claude read these three too.
 
+## A question mark in the gap
+
+The list says "not given" for the missing dimension, and the drawing only leaves the space empty. So going from the drawing to words
+changes two things at once. To separate them, three models got the same 40 drawings again with one difference: a question mark
+where the number is missing (`python -m evals.hard build --marked`).
+
+| Model | Drawing | With "?" | In words | Loads misplaced because of the gap: drawing, "?" |
+|---|---:|---:|---:|---:|
+| google/gemini-3.5-flash-lite | 32 | 37 | 39 | 8, 1 |
+| openai/gpt-6-luna | 31 | 37 | 37 | 6, 0 |
+| anthropic/claude-haiku-5-5 | 38 | 39 | 39 | 2, 0 |
+
+With the question mark, all three subtract the known steps from the full length, and the loads end up in the right place. The one
+exception is Flash-Lite on `missing-035`, which works the gap out as 0.25 m instead of 0.5 m. Every other wrong answer here is a slip in
+the arithmetic or in the largest moment. All 8 beams where Flash-Lite had put the next number into the gap are now right.
+
+So the figure can be read, and the missing length can be worked out. What goes wrong is noticing that it is missing: without
+the mark, Flash-Lite's replies to those 8 beams go through the numbers one after the other and don't mention the empty space.
+
+Two answers of gpt-6-luna were borderline (`missing-016`, `missing-024`). Both have the loads in the right place and lose 0.5 when
+adding up, so both count as wrong. Claude read them.
+
 **One answer the grader missed.** For `almost-003`, gpt-6.2-sol ended with `ANSWER: 25.333…, 26`. That is right, but the program that
 reads the last line didn't know the three dots and wrote down "no answer". It knows them now, all stored replies were read again,
 and this was the only one of 2,380 that changed. `raw.jsonl` still has the empty entry from the day of the run.
@@ -62,6 +84,5 @@ and this was the only one of 2,380 that changed. `raw.jsonl` still has the empty
 
 - Each model ran once. Another run would not give the same mistakes.
 - Three models get 158 or more, so the set says nothing about which of those three is better.
-- The list of dimensions says "not given" for the missing one, and the drawing only leaves the space empty. So the step from
-  the drawing to words changes two things at once for these 40 beams. A drawing with a question mark in the gap separates them (`python -m evals.hard build --marked`); no model has seen it yet.
+- The question mark was tried once per model, and only with the three that had made the mistake.
 - The 160 beams are the same in every run, so counts from several models can't simply be added up.
