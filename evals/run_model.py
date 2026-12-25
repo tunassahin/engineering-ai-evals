@@ -185,7 +185,8 @@ def _fingerprint(suite: Path) -> str:
 def run(suite: str | Path, out: str | Path, ask: Ask, *, limit: int | None = None,
         meta: dict | None = None, pause: float = 0.0, workers: int = 1,
         max_tokens: int | None = None, price: tuple[float, float] | None = None,
-        max_cost: float | None = None, rpm: float | None = None) -> dict:
+        max_cost: float | None = None, rpm: float | None = None, only: set[str] | None = None) -> dict:
+    """`only`: ask just these tasks now. The rest stays open for a later run into the same folder."""
     if max_cost is not None and price is None:
         raise ValueError("a cost limit needs the price per million tokens")
     suite, out = Path(suite), Path(out)
@@ -226,7 +227,7 @@ def run(suite: str | Path, out: str | Path, ask: Ask, *, limit: int | None = Non
 
     items = [json.loads(line) for line in (suite / "prompts.jsonl").read_text().splitlines()]
     done = {i for i, r in latest.items() if settled(r)}
-    todo = [it for it in items if it["id"] not in done][:limit]
+    todo = [it for it in items if it["id"] not in done and (only is None or it["id"] in only)][:limit]
     lock, stop = threading.Lock(), threading.Event()
     pace, slot = threading.Lock(), [0.0]             # when the next request may leave
     save()

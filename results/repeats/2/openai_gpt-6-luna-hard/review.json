@@ -1,0 +1,22 @@
+{
+ "sh2028-almost-015": {
+  "right": false,
+  "why": "Positions and method are right. It adds the moments about A to 87, but they come to 87.5, so both numbers are off."
+ },
+ "sh2028-baselines-015": {
+  "right": false,
+  "why": "Positions and method are right. It adds the moments about A to 96, but they come to 96.5, so both numbers are off."
+ },
+ "sh2028-crowded-009": {
+  "right": false,
+  "why": "Positions and method are right. It adds the moments about A to 188, but they come to 188.5, so both numbers are off."
+ },
+ "sh2028-crowded-014": {
+  "right": false,
+  "why": "Positions and method are right. It adds the moments about A to 170, but they come to 170.5, so both numbers are off."
+ },
+ "sh2028-crowded-016": {
+  "right": false,
+  "why": "Positions and method are right. It adds the moments about A to 159, but they come to 159.5, so both numbers are off."
+ }
+}

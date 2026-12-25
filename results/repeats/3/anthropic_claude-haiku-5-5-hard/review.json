@@ -1,0 +1,10 @@
+{
+ "sh2028-almost-021": {
+  "right": false,
+  "why": "It took the 2 m between the two 15 kN loads for 3 m, so the beam became 6 m long instead of 5 m. The numbers end up within 2 % by luck."
+ },
+ "sh2028-baselines-030": {
+  "right": false,
+  "why": "The 4 m is dimensioned from B. It measured it from the 10 kN load and put the 18 kN load at 5.25 m instead of 5 m."
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "sh2028-almost-039": {
+  "right": false,
+  "why": "The reaction at B is right. It takes the largest moment at mid-span because of a symmetry that isn't there: 52.0, but it is 52.64 under the load at 4 m."
+ },
+ "sh2028-crowded-019": {
+  "right": false,
+  "why": "Positions and method are right. It adds the moments about A to 167.75 instead of 166.75, so both numbers are off."
+ },
+ "sh2028-crowded-025": {
+  "right": false,
+  "why": "It added the last step of 0.25 m to the last load as well and put the 4 kN on the support at B, at 5 m instead of 4.75 m."
+ },
+ "sh2028-crowded-039": {
+  "right": false,
+  "why": "The reaction at B is right. It puts the largest moment at 4.75 m with 44.11, but it is 43.83 under the load at 4 m."
+ },
+ "sh2028-missing-008": {
+  "right": false,
+  "why": "It sees that a dimension is missing and works it out as 4.5 m instead of 4 m, so the 8 kN load is half a metre off."
+ }
+}

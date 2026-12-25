@@ -120,6 +120,12 @@ def test_kaggle_with_a_question_mark(tmp_path, monkeypatch):
     r = kaggle_run.run(Model, marked=True, n=N, seed=SEED)
     assert r.folder.name == "lab_m-hard-marked" and r.complete and r.marked and len(asked) == N and all(asked)
     assert compare.pairs([r]) == [] and "question mark" in hard.markdown([r])
+    r = kaggle_run.run(Model, kind="missing", n=N, seed=SEED)
+    assert not r.complete and {r.tasks[i].variant for i in r.rows} == {"missing"} and len(r.rows) == N
+    r = kaggle_run.run(Model, n=N, seed=SEED)                # the rest later, without asking the first ones again
+    assert r.complete and len(asked) == N + 4 * N
+    with pytest.raises(ValueError, match="kind"):
+        kaggle_run.run(Model, kind="mising", n=N, seed=SEED)
 
 
 def test_kaggle_task_score(tasks, tmp_path, monkeypatch):

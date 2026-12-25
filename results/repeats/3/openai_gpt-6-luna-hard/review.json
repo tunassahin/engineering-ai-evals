@@ -1,0 +1,10 @@
+{
+ "sh2028-missing-001": {
+  "right": false,
+  "why": "Positions, reaction and method are right. The moment it writes down comes to 47.61, not 47.11."
+ },
+ "sh2028-missing-011": {
+  "right": false,
+  "why": "Positions, reaction and method are right. The moment it writes down comes to 60.99, not 61.37."
+ }
+}

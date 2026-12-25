@@ -207,8 +207,29 @@ def test_the_runs_with_a_question_mark():
             r = hard.HardRun(f.with_name(name))
             assert r.complete and r.borderline == set(r.reviews)
             n.append(sum(ok for i, ok in r.right.items() if r.tasks[i].variant == "missing"))
-        assert f"| {r.name} | {n[0]} | {n[1]} | {n[2]} |" in readme
+        row = next(x for x in readme.splitlines() if x.startswith(f"| {r.name} |") and x.count("|") == 5)
+        assert [c.strip().split(",")[0] for c in row.split("|")[2:5]] == [str(x) for x in n]       # the first run of each
         assert not any(hard.HardRun(f).slip(i) == "put the next number into the gap" for i in hard.HardRun(f).right)
+
+
+def test_the_repeats():
+    """Three runs of three models: the numbers in the notes are what the replies give."""
+    notes = (RUN.parent / "NOTES-kaggle.md").read_text()
+    for m in ("google_gemini-3.5-flash-lite", "openai_gpt-6-luna", "anthropic_claude-haiku-5-5"):
+        cells = []
+        for end in ("", "-marked"):
+            got = []
+            for base in (RUN.parent, RUN.parent / "repeats" / "2", RUN.parent / "repeats" / "3"):
+                if (f := base / f"{m}-hard{end}").exists():
+                    r = hard.HardRun(f)
+                    assert r.complete and r.borderline == set(r.reviews)
+                    got.append({k: sum(ok for i, ok in r.right.items() if r.tasks[i].variant == k) for k in hard.KINDS} | {"all": sum(r.right.values())})
+            cells.append(got)
+        plain, marked = cells
+
+        def row(xs, k): return ", ".join(str(x[k]) for x in xs)
+        assert f"| {r.name} | {row(plain, 'missing')} | {row(marked, 'missing')} |" in notes
+        assert f"| {r.name} | {row(plain, 'all')} | {row(plain, 'almost')} |" in notes
 
 
 def test_half_a_symmetry_is_recognised():

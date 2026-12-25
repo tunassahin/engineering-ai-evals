@@ -76,13 +76,37 @@ the mark, Flash-Lite's replies to those 8 beams go through the numbers one after
 Two answers of gpt-6-luna were borderline (`missing-016`, `missing-024`). Both have the loads in the right place and lose 0.5 when
 adding up, so both count as wrong. Claude read them.
 
+## Twice more
+
+The same evening the three small models ran the whole set two more times ([`repeats`](repeats)). The third run with the question mark is
+missing for Flash-Lite, the daily quota was used up.
+
+| Missing dimension, right of 40 | Drawing, runs 1, 2, 3 | With "?" | Loads misplaced because of the gap |
+|---|---:|---:|---:|
+| google/gemini-3.5-flash-lite | 32, 28, 33 | 37, 39 | 25 of 120 → 1 of 80 |
+| openai/gpt-6-luna | 31, 38, 33 | 37, 37, 39 | 11 of 120 → 0 of 120 |
+| anthropic/claude-haiku-5-5 | 38, 36, 36 | 39, 40, 38 | 10 of 120 → 0 of 120 |
+
+It holds: 46 of 360 without the mark, 1 of 320 with it. The last column is counted from the replies, by the positions they write down.
+Flash-Lite fills the gap with the next number in 7 of the 8 beams again in the second run and in 4 in the third. Sometimes it takes the
+number before the gap instead. On `missing-008` it sees the gap by itself and works it out as 4.5 m instead of 4.
+
+| | All 160, runs 1, 2, 3 | Almost symmetrical |
+|---|---:|---:|
+| google/gemini-3.5-flash-lite | 125, 120, 128 | 20, 22, 23 |
+| openai/gpt-6-luna | 144, 145, 145 | 35, 33, 34 |
+| anthropic/claude-haiku-5-5 | 146, 151, 150 | 34, 38, 39 |
+
+17 more answers were borderline and all 17 count as wrong. Claude read them. Six of them are gpt-6-luna losing exactly 0.5 when it adds up
+the moments, 188 for 188.5 for example, with everything before that right.
+
 **One answer the grader missed.** For `almost-003`, gpt-6.2-sol ended with `ANSWER: 25.333…, 26`. That is right, but the program that
 reads the last line didn't know the three dots and wrote down "no answer". It knows them now, all stored replies were read again,
 and this was the only one of 2,380 that changed. `raw.jsonl` still has the empty entry from the day of the run.
 
 ## What this doesn't show
 
-- Each model ran once. Another run would not give the same mistakes.
+- The three large models ran once. How much one run can move shows in gpt-6-luna: 31, 38 and 33 on the same 40 drawings.
 - Three models get 158 or more, so the set says nothing about which of those three is better.
-- The question mark was tried once per model, and only with the three that had made the mistake.
+- Only the three small models were repeated, and only the three that had made the mistake saw the question mark.
 - The 160 beams are the same in every run, so counts from several models can't simply be added up.
