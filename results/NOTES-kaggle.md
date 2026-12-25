@@ -10,7 +10,7 @@ One run per model with the default settings, 160 drawings each, the same prompt 
 | anthropic/claude-sonnet-5-5 | 158 | 159 | 39 of 40 | 1 of 1 |
 | anthropic/claude-haiku-5-5 | 146 | 148 | 34 of 40 | 3 of 6 |
 | openai/gpt-6-luna | 144 | 145 | 35 of 40 | 5 of 5 |
-| google/gemini-3.5-flash-lite | 125 | 126 | 20 of 40 | 6 of 20 |
+| google/gemini-3.5-flash-lite | 125 | 126 | 20 of 40 | 5 of 20 |
 
 ## The six borderline answers
 
@@ -24,7 +24,8 @@ Claude compared these six replies with the drawings, and I went with its reading
 ## Symmetry again
 
 In 19 of its 20 wrong answers on the almost symmetrical drawings, Flash-Lite's reply speaks of symmetry. In its first run, through
-Google's API, it was 17 of 19. gpt-6-luna gave exactly half the load to B in all five it got wrong. claude-haiku-5-5 did it three
+Google's API, it was 18 of 19. Five times it gives B half the load. Ten times it has B right and then gives A the same value, so the two
+no longer add up. gpt-6-luna gave exactly half the load to B in all five it got wrong. claude-haiku-5-5 did it three
 times. In `almost-006` it lists the loads at 0.5, 1, 4.5 and 5.5 m on a 6 m beam and calls them "symmetric about midspan".
 
 ## What this doesn't show
