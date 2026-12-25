@@ -43,8 +43,9 @@ FORMAT = ("\n\nShow your working briefly, then end with one final line of the fo
           "ANSWER: <reaction at B in kN>, <maximum bending moment in kN*m>")
 
 _NUM = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
+_MORE = r"\s*(?:…|\.{3})?"      # "25.333…" is a number that goes on, not something else
 # Nothing but the two numbers and their units may stand on the line. "11,5; 22,75" is unanswered, not 11 and 5.
-_ANSWER = re.compile(rf"ANSWER\s*:\s*\**\s*({_NUM})\s*(?:kN)?\s*[,;]\s*({_NUM})\s*(?:kN\s*[*·⋅.-]?\s*m)?[\s.*$]*$",
+_ANSWER = re.compile(rf"ANSWER\s*:\s*\**\s*({_NUM}){_MORE}\s*(?:kN)?\s*[,;]\s*({_NUM}){_MORE}\s*(?:kN\s*[*·⋅.-]?\s*m)?[\s.*$]*$",
                      re.IGNORECASE | re.MULTILINE)
 
 def parse_answer(reply: str) -> list[float] | None:
@@ -162,13 +163,17 @@ def cost(rows, price: tuple[float, float] | None) -> float | None:
 
 
 def read_raw(path: Path) -> list[dict]:
-    """Every complete record; a line that was cut off when a run was killed is left out."""
+    """Every complete record; a line that was cut off when a run was killed is left out.
+    The numbers are read from the reply again, so that a correction in `parse_answer` reaches runs made before it."""
     rows = []
     for line in path.read_text().splitlines() if path.exists() else []:
         try:
-            rows.append(json.loads(line))
+            row = json.loads(line)
         except json.JSONDecodeError:
             continue
+        if "reply" in row and not row.get("truncated"):
+            row["parsed"] = parse_answer(row["reply"])
+        rows.append(row)
     return rows
 
 
