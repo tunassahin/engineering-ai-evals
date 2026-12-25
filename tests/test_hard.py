@@ -144,6 +144,16 @@ def test_the_published_run(tmp_path, monkeypatch):
     assert all(i[-3:] in notes for i, ok in r.right.items() if not ok)
 
 
+@pytest.mark.parametrize("folder", sorted(p.parent.name for p in RUN.parent.glob("*-hard/raw.jsonl")))
+def test_every_published_run_is_in_the_readme(folder, tmp_path, monkeypatch):
+    """Complete, every borderline answer read, and the row in the README is what the raw replies give."""
+    monkeypatch.setattr(hard, "_fingerprint", lambda _: json.loads((RUN / "meta.json").read_text())["suite_sha256"])
+    monkeypatch.setattr(hard, "render", lambda *_: None)
+    r = hard.HardRun(RUN.parent / folder, hard.write_suite(40, 2028, tmp_path))
+    assert r.complete and r.borderline == set(r.reviews)
+    assert hard.markdown([r]).splitlines()[4] in (RUN.parent.parent / "README.md").read_text()
+
+
 def test_half_a_symmetry_is_recognised():
     """R_B from the figure and R_A = R_B on top: the two reactions no longer add up to the load."""
     for t in by("almost"):

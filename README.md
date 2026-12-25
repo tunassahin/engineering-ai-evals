@@ -71,13 +71,13 @@ SketchBench hard v0.1, seed 2028: 40 drawings of each kind, both numbers within 
 |---|---|---|---|---|---|
 | google/gemma-4-31b | 40 of 40 (91–100 %) | 40 of 40 (91–100 %) | 40 of 40 (91–100 %) | 40 of 40 (91–100 %) | 160 of 160 (98–100 %) |
 | openai/gpt-6.2-sol | 40 of 40 (91–100 %) | 39 of 40 (87–100 %) | 40 of 40 (91–100 %) | 40 of 40 (91–100 %) | 159 of 160 (97–100 %) |
-| anthropic/claude-sonnet-5-5 | 40 of 40 (91–100 %) | 39 of 40 (87–100 %) | 39 of 40 (87–100 %) | 40 of 40 (91–100 %) | 158 of 160 (96–100 %) |
+| anthropic/claude-sonnet-5-5@default | 40 of 40 (91–100 %) | 39 of 40 (87–100 %) | 39 of 40 (87–100 %) | 40 of 40 (91–100 %) | 158 of 160 (96–100 %) |
 | anthropic/claude-haiku-5-5 | 36 of 40 (77–96 %) | 34 of 40 (71–93 %) | 38 of 40 (83–99 %) | 38 of 40 (83–99 %) | 146 of 160 (86–95 %) |
 | openai/gpt-6-luna | 39 of 40 (87–100 %) | 35 of 40 (74–95 %) | 39 of 40 (87–100 %) | 31 of 40 (62–88 %) | 144 of 160 (84–94 %) |
 | google/gemini-3.5-flash-lite | 37 of 40 (80–97 %) | 20 of 40 (35–65 %) | 36 of 40 (77–96 %) | 32 of 40 (65–90 %) | 125 of 160 (71–84 %) |
-| gemini-3.5-flash-lite, first run | 32 of 40 (65–90 %) | 21 of 40 (37–67 %) | 39 of 40 (87–100 %) | 30 of 40 (60–86 %) | 122 of 160 (69–82 %) |
+| gemini-3.5-flash-lite | 32 of 40 (65–90 %) | 21 of 40 (37–67 %) | 39 of 40 (87–100 %) | 30 of 40 (60–86 %) | 122 of 160 (69–82 %) |
 
-The first run went through Google's API on 23 and 24 December 2026, the other six through Kaggle Benchmarks on 25 December, one run each with default settings. [Notes on the Kaggle runs](results/NOTES-kaggle.md).
+The last row is the first run, through Google's API on 23 and 24 December 2026. The other six, with the maker in the name, went through Kaggle Benchmarks on 25 December. One run each, default settings. [Notes on the Kaggle runs](results/NOTES-kaggle.md).
 
 Three of the six models get almost everything right, so this set can't tell them apart. It separates the small ones.
 
