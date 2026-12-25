@@ -1,0 +1,28 @@
+{
+ "provider": "kaggle",
+ "model": "anthropic/claude-haiku-5-5",
+ "suite": "sketchbench-hard",
+ "suite_sha256": "fa786fa5e086e616",
+ "format": "Show your working briefly, then end with one final line of the form\nANSWER: <reaction at B in kN>, <maximum bending moment in kN*m>",
+ "max_tokens": null,
+ "price_usd_per_mtok": null,
+ "suite_meta": {
+  "suite": "sketchbench-hard",
+  "version": "0.1",
+  "n": 40,
+  "seed": 2028,
+  "tasks": 160,
+  "rel_tol": 0.02,
+  "units": [
+   "kN",
+   "kN*m"
+  ]
+ },
+ "finished": "2026-12-25T13:51:36Z",
+ "tokens_in": 107542,
+ "tokens_out": 234596,
+ "cost_usd": null,
+ "served_by": [
+  "anthropic/claude-haiku-5-5"
+ ]
+}

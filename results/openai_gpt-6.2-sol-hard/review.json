@@ -1,0 +1,6 @@
+{
+ "sh2028-almost-001": {
+  "right": false,
+  "why": "The working gives 30.6667 kN at B, which is right. The final line says 30.8333, and the final line is what counts."
+ }
+}

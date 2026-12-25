@@ -1,0 +1,6 @@
+{
+ "sh2028-baselines-005": {
+  "right": false,
+  "why": "Reading and reactions are right, and its own shear forces change sign at the 9 kN load. It took the moment at the next load instead: 60.21 for 61.08."
+ }
+}
