@@ -17,6 +17,7 @@ Every reference answer is computed in code, so anyone can check it. The tasks, t
 | [`evals/run_model.py`](evals/run_model.py) · [`evals/bench.py`](evals/bench.py) | Runner for Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model, with a cost estimate and a cost limit |
 | [`evals/report.py`](evals/report.py) · [`evals/stats.py`](evals/stats.py) · [`evals/review.py`](evals/review.py) | Results with 95 % intervals, an error analysis, model-against-model tests, the figure, and the borderline answers a person has to read |
 | [`evals/compare.py`](evals/compare.py) · [`evals/examples.py`](evals/examples.py) · [`evals/eee.py`](evals/eee.py) | Drawing against words, examples for a paper, and export to a shared format |
+| [`integrations/lmms_eval`](integrations/lmms_eval) | The hard set as a task for [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval), with a one-cell run on Kaggle |
 | [`METHODOLOGY.md`](METHODOLOGY.md) | How tasks are written, reviewed and graded, with the checklists |
 
 ## Original vs. perturbed
