@@ -1,0 +1,10 @@
+{
+ "sh2028-almost-040": {
+  "right": false,
+  "why": "Positions and method are right. It adds the moments about A to 69, and 2 + 13.5 + 36 + 18 is 69.5, so both numbers are off."
+ },
+ "sh2028-baselines-022": {
+  "right": false,
+  "why": "Positions, reaction and method are right. It works out the moment as 31.66, but the line it writes down gives 32.16."
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "provider": "kaggle",
+ "model": "openai/gpt-6-luna",
+ "suite": "sketchbench-hard-text",
+ "suite_sha256": "7ef92378819919b9",
+ "format": "Show your working briefly, then end with one final line of the form\nANSWER: <reaction at B in kN>, <maximum bending moment in kN*m>",
+ "max_tokens": null,
+ "price_usd_per_mtok": null,
+ "suite_meta": {
+  "suite": "sketchbench-hard-text",
+  "version": "0.1",
+  "n": 40,
+  "seed": 2028,
+  "tasks": 160,
+  "rel_tol": 0.02,
+  "units": [
+   "kN",
+   "kN*m"
+  ]
+ },
+ "finished": "2026-12-25T15:46:51Z",
+ "tokens_in": 37192,
+ "tokens_out": 72661,
+ "cost_usd": null,
+ "served_by": [
+  "openai/gpt-6-luna"
+ ]
+}

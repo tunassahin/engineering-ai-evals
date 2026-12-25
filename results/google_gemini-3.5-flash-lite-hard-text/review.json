@@ -1,0 +1,6 @@
+{
+ "sh2028-almost-014": {
+  "right": false,
+  "why": "The reaction at B is right. It calls the loading symmetrical and takes the largest moment at mid-span, 35.5, but it is 35.86 under the load at 4 m."
+ }
+}

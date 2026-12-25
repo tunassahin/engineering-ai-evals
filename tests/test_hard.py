@@ -154,6 +154,25 @@ def test_every_published_run_is_in_the_readme(folder, tmp_path, monkeypatch):
     assert hard.markdown([r]).splitlines()[4] in (RUN.parent.parent / "README.md").read_text()
 
 
+def test_the_runs_in_words(tmp_path, monkeypatch):
+    """The table drawing → words in the README is what the replies give, with every borderline answer read."""
+    monkeypatch.setattr(hard, "render", lambda *_: None)
+    readme = (RUN.parent.parent / "README.md").read_text()
+    drawn, words = hard.write_suite(40, 2028, tmp_path / "a"), hard.write_suite(40, 2028, tmp_path / "b", True)
+    folders = sorted(p.parent for p in RUN.parent.glob("*-hard-text/raw.jsonl"))
+    assert folders
+    for f in folders:
+        scores = []
+        for folder, suite in ((f.with_name(f.name.removesuffix("-text")), drawn), (f, words)):
+            sha = json.loads((folder / "meta.json").read_text())["suite_sha256"]
+            monkeypatch.setattr(hard, "_fingerprint", lambda _, sha=sha: sha)
+            r = hard.HardRun(folder, suite)
+            assert r.complete and r.borderline == set(r.reviews)
+            scores.append([sum(ok for i, ok in r.right.items() if r.tasks[i].variant == k) for k in hard.KINDS] + [sum(r.right.values())])
+        row = " | ".join(f"{a} → {b}" for a, b in zip(*scores))
+        assert f"| {r.name.removesuffix('@default')} | {row} |" in readme
+
+
 def test_half_a_symmetry_is_recognised():
     """R_B from the figure and R_A = R_B on top: the two reactions no longer add up to the load."""
     for t in by("almost"):

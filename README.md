@@ -85,7 +85,19 @@ In its first run, Flash-Lite read most of these drawings and then made something
 
 The report recognises known mistakes (called it symmetrical, right reaction at B and then A = B, left out a step, put the next number into the gap) by the wrong numbers they give.
 
-**The same beams in words.** With `--text` the model gets the same loads and the same dimensions in a list, and no drawing. A beam that it solves in words and not from the drawing is a reading problem. One that it gets wrong both ways isn't. The first runs in words are under way.
+**The same beams in words.** With `--text` the model gets the same loads and the same dimensions in a list, and no drawing. A beam that it solves in words and not from the drawing is a reading problem. One that it gets wrong both ways isn't. 
+
+Right answers from the drawing → for the same beams in words, of 40 per kind:
+
+| Model | Six loads, many short steps | Almost symmetrical | Dimensions from both ends | One dimension to work out | All 160 |
+|---|---|---|---|---|---|
+| google/gemma-4-31b | 40 → 40 | 40 → 40 | 40 → 40 | 40 → 40 | 160 → 160 |
+| anthropic/claude-sonnet-5-5 | 40 → 39 | 39 → 40 | 39 → 40 | 40 → 40 | 158 → 159 |
+| openai/gpt-6-luna | 39 → 40 | 35 → 37 | 39 → 39 | 31 → 37 | 144 → 153 |
+| anthropic/claude-haiku-5-5 | 36 → 38 | 34 → 35 | 38 → 40 | 38 → 39 | 146 → 152 |
+| google/gemini-3.5-flash-lite | 37 → 37 | 20 → 22 | 36 → 38 | 32 → 39 | 125 → 136 |
+
+The symmetry mistake doesn't need a drawing. Flash-Lite gets 20 of the almost symmetrical beams wrong from the figure and 18 from the list, 12 of them the same beams. The missing dimension looks different: from the drawing Flash-Lite puts the next number into the gap 8 times, and in words never. But the list says "not given" where the drawing only has no number, so the hint may explain some of that. Details in the [notes](results/NOTES-kaggle.md).
 
 ```bash
 python -m evals.bench --level hard --text --provider gemini --model <model> --price 0,0 --rpm 8

@@ -28,8 +28,36 @@ Google's API, it was 18 of 19. Five times it gives B half the load. Ten times it
 no longer add up. gpt-6-luna gave exactly half the load to B in all five it got wrong. claude-haiku-5-5 did it three
 times. In `almost-006` it lists the loads at 0.5, 1, 4.5 and 5.5 m on a 6 m beam and calls them "symmetric about midspan".
 
+## The same beams in words
+
+Same loads, same dimensions, as a list and without a drawing. Five models are complete. gpt-6.2-sol stopped after 15 because
+the daily quota ran out.
+
+| Model | From the drawing | In words | Almost symmetrical | Missing dimension |
+|---|---:|---:|---:|---:|
+| google/gemma-4-31b | 160 | 160 | 40 → 40 | 40 → 40 |
+| anthropic/claude-sonnet-5-5 | 158 | 159 | 39 → 40 | 40 → 40 |
+| openai/gpt-6-luna | 144 | 153 | 35 → 37 | 31 → 37 |
+| anthropic/claude-haiku-5-5 | 146 | 152 | 34 → 35 | 38 → 39 |
+| google/gemini-3.5-flash-lite | 125 | 136 | 20 → 22 | 32 → 39 |
+
+**Symmetry comes along without the drawing.** Flash-Lite gets 12 of the almost symmetrical beams wrong both ways, 8 only from the
+drawing and 6 only in words (exact sign test, p = 0.79). In words it has B right and gives A the same nine times. claude-haiku-5-5 gives half
+the load to each support three times from the drawing and five times in words, on eight different beams.
+
+**The missing dimension mostly doesn't.** From the drawing, Flash-Lite put the next number into the gap in all 8 beams it got
+wrong, and every load after it moved along. In words that never happens, and the one beam it gets wrong there is another one
+(8 against 1, p = 0.04, not corrected for looking at four kinds and five models). In its first run, through Google's API,
+it got 7 of the same 8 beams wrong. gpt-6-luna misplaces the loads in 6 of its 9 wrong ones, in four of them because the number
+*before* the gap is used twice. The other three are slips in the moment.
+
+Three answers in words were borderline. All three count as wrong, reasons in the `review.json` files: two slips in adding up,
+and one largest moment taken at mid-span "due to the symmetry". Claude read these three too.
+
 ## What this doesn't show
 
 - Each model ran once. Another run would not give the same mistakes.
 - Three models get 158 or more, so the set says nothing about which of those three is better.
-- Whether the drawing causes the symmetry mistakes. The same beams in words will tell.
+- The list of dimensions says "not given" for the missing one, and the drawing only leaves the space empty. So the step from
+  the drawing to words changes two things at once for these 40 beams. A drawing with a question mark in the gap would separate them.
+- The 160 beams are the same in every run, so counts from several models can't simply be added up.
