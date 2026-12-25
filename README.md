@@ -91,6 +91,13 @@ pip install "engineering-ai-evals @ git+https://github.com/tunassahin/engineerin
 inspect eval evals/sketchbench_hard --model <provider>/<model>            # add -T text=true for the beams in words
 ```
 
+Or take only the drawings and the answers, as a [Hugging Face dataset](https://huggingface.co/datasets/tunassahin/sketchbench):
+
+```python
+from datasets import load_dataset
+beams = load_dataset("tunassahin/sketchbench", "hard", split="test")
+```
+
 On [Kaggle Benchmarks](https://www.kaggle.com/benchmarks), with the models Kaggle offers there: open a [new task notebook](https://www.kaggle.com/benchmarks/tasks/new) and follow the lines at the top of [`evals/kaggle_run.py`](evals/kaggle_run.py). The replies come back in the same format, so the same report scores them.
 
 ### Pass the results on
