@@ -46,7 +46,7 @@ SAYS = {
     "missing": "one dimension to work out",
 }
 _P = (4, 5, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20)
-SUITES = ("sketchbench-hard", "sketchbench-hard-text")
+SUITES = ("sketchbench-hard", "sketchbench-hard-text", "sketchbench-hard-marked")     # drawn, in words, drawn with a "?"
 FAR = 2.5 * REL_TOL             # a trap answer is at least this far from the right one
 
 
@@ -201,8 +201,9 @@ def describe(t: HardTask) -> str:
 
 # --- drawing ---------------------------------------------------------------------
 
-def draw(t: HardTask):
-    """The figure and its text objects. Lengths are to scale; no text touches another (tested)."""
+def draw(t: HardTask, marked: bool = False):
+    """The figure and its text objects. Lengths are to scale; no text touches another (tested).
+    With `marked`, a dimension without a number carries a question mark."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -263,7 +264,7 @@ def draw(t: HardTask):
         st = [0.0, *(ld.x for ld in t.loads), L]
         for i, (a, b) in enumerate(zip(st, st[1:])):
             narrow = (b - a) * u < 0.75
-            dim(a * u, b * u, -0.85, "" if i == t.blank else f"{b - a:g}" + ("" if narrow else " m"))
+            dim(a * u, b * u, -0.85, "?" * marked if i == t.blank else f"{b - a:g}" + ("" if narrow else " m"))
         if t.variant == "missing":
             dim(0, W, -1.55, f"{L:g} m")
             ax.set_ylim(-2.1, 2.4)
@@ -273,9 +274,9 @@ def draw(t: HardTask):
     return fig, texts
 
 
-def render(t: HardTask, out_dir: str | Path) -> Path:
+def render(t: HardTask, out_dir: str | Path, marked: bool = False) -> Path:
     import matplotlib.pyplot as plt
-    fig, _ = draw(t)
+    fig, _ = draw(t, marked)
     out = Path(out_dir) / f"{t.id}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=100, bbox_inches="tight")
@@ -283,10 +284,18 @@ def render(t: HardTask, out_dir: str | Path) -> Path:
     return out
 
 
-def write_suite(n: int, seed: int, out: str | Path, text: bool = False, images: bool = True) -> Path:
-    """images/, prompts.jsonl (no answers; ids are never sent to the model) and key.json. With text, no images."""
-    out = Path(out)
-    tasks = build_hard(n, seed)
+def suite_tasks(m: dict) -> list[HardTask]:
+    """The tasks of a suite, from its meta: all four kinds, or only `missing` for the drawings with a question mark."""
+    return [t for t in build_hard(m["n"], m["seed"]) if m["suite"] != SUITES[2] or t.variant == "missing"]
+
+
+def write_suite(n: int, seed: int, out: str | Path, text: bool = False, images: bool = True, marked: bool = False) -> Path:
+    """images/, prompts.jsonl (no answers; ids are never sent to the model) and key.json. With text, no images.
+    `marked`: only the beams with a missing dimension, drawn the same but with a question mark in the gap."""
+    if text and marked:
+        raise ValueError("in words the missing dimension is always marked")
+    out, suite = Path(out), SUITES[2 if marked else text]
+    tasks = suite_tasks({"suite": suite, "n": n, "seed": seed})
     order = random.Random(seed).sample(tasks, len(tasks))
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "prompts.jsonl", "w") as f:
@@ -295,9 +304,9 @@ def write_suite(n: int, seed: int, out: str | Path, text: bool = False, images: 
                 f.write(json.dumps({"id": t.id, "prompt": f"{TEXT_PROMPT}\n\n{describe(t)}"}) + "\n")
                 continue
             if images:
-                render(t, out / "images")
+                render(t, out / "images", marked)
             f.write(json.dumps({"id": t.id, "image": f"images/{t.id}.png", "prompt": PROMPT}) + "\n")
-    meta = {"suite": SUITES[text], "version": VERSION, "n": n, "seed": seed, "tasks": len(tasks),
+    meta = {"suite": suite, "version": VERSION, "n": n, "seed": seed, "tasks": len(tasks),
             "rel_tol": REL_TOL, "units": ["kN", "kN*m"]}
     key = {t.id: {"variant": t.variant, "answers": [round(a, 6) for a in t.answers]} for t in tasks}
     (out / "key.json").write_text(json.dumps({"meta": meta, "key": key}, indent=1) + "\n")
@@ -318,7 +327,7 @@ class HardRun:
             if m["suite"] not in SUITES:
                 raise ValueError(f"{folder} is not a run on the hard set")
             with tempfile.TemporaryDirectory() as d:
-                self._score(write_suite(m["n"], m["seed"], d, m["suite"] == SUITES[1], images=False), folder)
+                self._score(write_suite(m["n"], m["seed"], d, m["suite"] == SUITES[1], images=False, marked=m["suite"] == SUITES[2]), folder)
         else:
             self._score(suite, folder)
 
@@ -328,7 +337,7 @@ class HardRun:
         m = json.loads((Path(suite) / "key.json").read_text())["meta"]
         if m["suite"] not in SUITES or m["version"] != VERSION:
             raise ValueError("not a SketchBench hard suite of this version")
-        self.tasks = {t.id: t for t in build_hard(m["n"], m["seed"])}
+        self.tasks = {t.id: t for t in suite_tasks(m)}
         self.rows = {r["id"]: r for r in read_raw(self.folder / "raw.jsonl")}
         self.right = {i: _ok(r["parsed"], list(self.tasks[i].answers)) for i, r in self.rows.items()}
         self.borderline = {i for i, ok in self.right.items() if ok and borderline(self.rows[i]["parsed"], self.tasks[i].answers)}
@@ -336,7 +345,7 @@ class HardRun:
         self.right |= {i: v["right"] for i, v in self.reviews.items()}
         self.complete = self.rows.keys() == self.tasks.keys()
         self.name = self.meta.get("model") or self.folder.name
-        self.text = m["suite"] == SUITES[1]
+        self.text, self.marked = m["suite"] == SUITES[1], m["suite"] == SUITES[2]
 
     def slip(self, i: str) -> str | None:
         """Which known misreading gives this wrong answer to within rounding, if any. Only a guess: the reply says what happened."""
@@ -358,9 +367,10 @@ class HardRun:
 
 def markdown(runs: list[HardRun]) -> str:
     m = runs[0].meta["suite_meta"]
-    words = m["suite"] == SUITES[1]
+    how = dict(zip(SUITES, ("drawings of each kind", "beams of each kind, given in words",
+                            "drawings with a question mark where a dimension is missing")))[m["suite"]]
     out = [f"SketchBench hard v{m['version']}, seed {m['seed']}: {m['n']} "
-           f"{'beams of each kind, given in words' if words else 'drawings of each kind'}, both numbers within "
+           f"{how}, both numbers within "
            f"±{100 * m['rel_tol']:g} %. 95 % intervals in brackets.", "",
            "| Model | " + " | ".join(SAYS[k].capitalize() for k in KINDS) + " | All |", "|---|" + "---|" * (len(KINDS) + 1)]
 
@@ -394,13 +404,14 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--n", type=int, default=40, help="drawings of each kind")
     b.add_argument("--seed", type=int, default=2028)
     b.add_argument("--text", action="store_true", help="the same beams in words, without a drawing")
+    b.add_argument("--marked", action="store_true", help="only the beams with a missing dimension, with a question mark in the gap")
     b.add_argument("--out")
     r = sub.add_parser("report", help="score finished runs")
     r.add_argument("suite")
     r.add_argument("runs", nargs="+")
     a = ap.parse_args(argv)
     if a.cmd == "build":
-        print("wrote", write_suite(a.n, a.seed, a.out or SUITES[a.text], a.text))
+        print("wrote", write_suite(a.n, a.seed, a.out or SUITES[2 if a.marked else a.text], a.text, marked=a.marked))
     else:
         print(markdown([HardRun(f, a.suite) for f in a.runs]))
 

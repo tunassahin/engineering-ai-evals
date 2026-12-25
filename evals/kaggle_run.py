@@ -8,6 +8,8 @@ In a notebook from https://www.kaggle.com/benchmarks/tasks/new, with the interne
     kaggle_run.models()                                   # what can be tested here
     kaggle_run.compare(["<model>", "<model>"], limit=3)   # a trial
     kaggle_run.compare(["<model>", "<model>"])            # goes on from the trial
+    kaggle_run.compare(["<model>"], text=True)            # the same beams in words
+    kaggle_run.compare(["<model>"], marked=True)          # the 40 with a missing dimension, "?" in the gap
 
 Every reply is kept in the format of `run_model`, so `evals.hard report` scores a
 run from here like any other. The folder `results` ends up in the notebook's
@@ -104,14 +106,14 @@ def models() -> list[str]:
     return names
 
 
-def run(llm, *, text: bool = False, n: int = 40, seed: int = 2028, limit: int | None = None,
+def run(llm, *, text: bool = False, marked: bool = False, n: int = 40, seed: int = 2028, limit: int | None = None,
         workers: int = 4, folder: str | Path = ".") -> hard.HardRun:
     """One model on the whole set, or on up to `limit` more tasks. Goes on where it stopped."""
     folder = Path(folder)
-    suite = folder / hard.SUITES[text]
+    suite = folder / hard.SUITES[2 if marked else text]
     if not (suite / "key.json").exists():
-        hard.write_suite(n, seed, suite, text)
-    out = folder / "results" / f"{llm.name.replace('/', '_')}-hard{'-text' if text else ''}"
+        hard.write_suite(n, seed, suite, text, marked=marked)
+    out = folder / "results" / f"{llm.name.replace('/', '_')}-hard{'-text' if text else '-marked' if marked else ''}"
     run_model.run(suite, out, ask_with(llm), limit=limit, workers=workers,
                   meta={"provider": "kaggle", "model": llm.name})
     return hard.HardRun(out, suite)

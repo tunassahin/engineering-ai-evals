@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--out", default="examples")
     a = ap.parse_args(argv)
     runs = load(a.runs)
-    chosen = choose([r for r in runs if not r.text], a.kind, a.n)
+    chosen = choose([r for r in runs if not (r.text or r.marked)], a.kind, a.n)
     if not chosen:
         raise SystemExit("No wrong answers of this kind in these folders.")
     write(chosen, a.out, {d.name: w for d, w in pairs(runs)})

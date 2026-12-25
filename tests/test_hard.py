@@ -76,6 +76,30 @@ def test_drawings_are_readable():
         plt.close(fig)
 
 
+def test_the_question_mark(tmp_path):
+    """The marked drawings are the 40 with a missing dimension, and the question mark is the only difference."""
+    import matplotlib.pyplot as plt
+    suite = hard.write_suite(3, 5, tmp_path / "m", images=False, marked=True)
+    ids = {json.loads(x)["id"] for x in (suite / "prompts.jsonl").read_text().splitlines()}
+    tasks = [t for t in hard.build_hard(3, 5) if t.variant == "missing"]
+    assert ids == {t.id for t in tasks} == set(json.loads((suite / "key.json").read_text())["key"])
+    for t in tasks:
+        said = []
+        for marked in (False, True):
+            fig, texts = hard.draw(t, marked)
+            fig.canvas.draw()
+            boxes = [x.get_window_extent() for x in texts]
+            assert not any(a.overlaps(b) for i, a in enumerate(boxes) for b in boxes[:i])
+            said.append([(x.get_text(), x.get_position()) for x in texts])
+            plt.close(fig)
+        extra = [x for x in said[1] if x not in said[0]]
+        st = [0.0, *(ld.x for ld in t.loads), t.span]
+        assert [x for x in said[1] if x in said[0]] == said[0] and [x[0] for x in extra] == ["?"]
+        assert extra[0][1][0] == pytest.approx((st[t.blank] + st[t.blank + 1]) / 2 * 12 / t.span)      # in the gap
+    with pytest.raises(ValueError):
+        hard.write_suite(3, 5, tmp_path / "x", text=True, marked=True)
+
+
 def test_no_hints_reach_the_model(tmp_path):
     s = hard.write_suite(2, 3, tmp_path / "s")
     rows = [json.loads(x) for x in (s / "prompts.jsonl").read_text().splitlines()]

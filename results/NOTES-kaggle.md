@@ -59,5 +59,5 @@ and one largest moment taken at mid-span "due to the symmetry". Claude read thes
 - Each model ran once. Another run would not give the same mistakes.
 - Three models get 158 or more, so the set says nothing about which of those three is better.
 - The list of dimensions says "not given" for the missing one, and the drawing only leaves the space empty. So the step from
-  the drawing to words changes two things at once for these 40 beams. A drawing with a question mark in the gap would separate them.
+  the drawing to words changes two things at once for these 40 beams. A drawing with a question mark in the gap separates them (`python -m evals.hard build --marked`); no model has seen it yet.
 - The 160 beams are the same in every run, so counts from several models can't simply be added up.

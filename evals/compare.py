@@ -45,7 +45,7 @@ def pairs(runs: Iterable[HardRun]) -> list[tuple[HardRun, HardRun]]:
         m = r.meta["suite_meta"]
         return r.meta.get("provider"), r.name, m["n"], m["seed"]
     words = {who(r): r for r in runs if r.text}
-    return [(r, words[who(r)]) for r in runs if not r.text and who(r) in words]
+    return [(r, words[who(r)]) for r in runs if not (r.text or r.marked) and who(r) in words]
 
 
 def both(drawn: HardRun, words: HardRun, kind: str | None = None) -> list[str]:
@@ -106,7 +106,7 @@ def main(argv: list[str] | None = None) -> None:
     if done:
         print(markdown(done, a.kind))
     for r in alone:
-        print(f"{'' if not done else chr(10)}{r.name}: only {'in words' if r.text else 'from the drawing'}, nothing to compare it with yet.")
+        print(f"{'' if not done else chr(10)}{r.name}: only {'in words' if r.text else 'with the question mark' if r.marked else 'from the drawing'}, nothing to compare it with yet.")
     if not runs:
         raise SystemExit("No runs on the hard set in these folders.")
 

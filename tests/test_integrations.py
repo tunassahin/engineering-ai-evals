@@ -108,6 +108,20 @@ def test_kaggle(tasks, text, tmp_path, monkeypatch, capsys):
         kaggle_run.compare(["nobody/nothing"])
 
 
+def test_kaggle_with_a_question_mark(tmp_path, monkeypatch):
+    pytest.importorskip("kaggle_benchmarks")
+    monkeypatch.chdir(tmp_path)
+    from evals import compare, kaggle_run
+    asked = []
+    monkeypatch.setattr(kaggle_run, "ask_with", lambda llm: lambda prompt, png: asked.append(png) or kaggle_run.run_model.Reply("ANSWER: 1, 2", model="lab/m"))
+
+    class Model:
+        name = "lab/m"
+    r = kaggle_run.run(Model, marked=True, n=N, seed=SEED)
+    assert r.folder.name == "lab_m-hard-marked" and r.complete and r.marked and len(asked) == N and all(asked)
+    assert compare.pairs([r]) == [] and "question mark" in hard.markdown([r])
+
+
 def test_kaggle_task_score(tasks, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     kbench = pytest.importorskip("kaggle_benchmarks")

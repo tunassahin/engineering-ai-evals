@@ -92,20 +92,20 @@ def convert(folder: str | Path, out: str | Path, as_model: str | None = None) ->
             "evaluation": {"score": float(r.right[i]), "is_correct": bool(r.right[i])},
             "token_usage": {"input_tokens": row["tokens_in"], "output_tokens": row["tokens_out"], "total_tokens": row["tokens_in"] + row["tokens_out"]},
             "metadata": {"kind": t.variant} | ({} if words else {"image": f"{i}.png, drawn by the generator"})
-                        | ({"read_by_hand": r.reviews[i]["why"]} if i in r.reviews else {})}, ensure_ascii=False))
+                        | ({"read_again": r.reviews[i]["why"]} if i in r.reviews else {})}, ensure_ascii=False))
     folder_out = Path(out) / place
     folder_out.mkdir(parents=True, exist_ok=True)
     samples = "\n".join(lines) + "\n"
     (folder_out / f"{uid}_samples.jsonl").write_text(samples, encoding="utf-8")
 
-    build = f"python -m evals.{'sketchbench' if suite == 'sketchbench' else 'hard'} build --n {m['n']} --seed {m['seed']}{' --text' if words else ''}"
+    build = f"python -m evals.{'sketchbench' if suite == 'sketchbench' else 'hard'} build --n {m['n']} --seed {m['seed']}{' --text' if words else ' --marked' if suite == hard.SUITES[2] else ''}"
     args = {"max_tokens": r.meta["max_tokens"]} if r.meta.get("max_tokens") else {}
     results = [{
         "evaluation_result_id": rid(k), "evaluation_name": name,
         "source_data": {"dataset_name": f"{suite} v{m['version']}", "source_type": "url", "url": [REPO],
                         "additional_details": {"rebuild_with": build, "suite_sha256": r.meta["suite_sha256"]}},
         "metric_config": {"evaluation_description": "Simply supported beam with point loads: reaction at B and largest bending moment, "
-                          "both within 2 %; accepted answers more than 0.5 % off are read by a person",
+                          "both within 2 %; accepted answers more than 0.5 % off are read again, one by one",
                           "metric_id": "accuracy", "metric_name": "Accuracy", "metric_kind": "accuracy", "metric_unit": "proportion",
                           "lower_is_better": False, "score_type": "continuous", "min_score": 0, "max_score": 1},
         "score_details": {"score": p, "uncertainty": {"num_samples": len(tasks), "confidence_interval":
