@@ -144,7 +144,7 @@ def test_unfinished_or_unread_runs_are_not_converted(results, tmp_path):
         eee.convert(results / "lab_reader-hard", tmp_path)
     row = json.loads(lines[-1])
     a = TASKS[row["id"]].answers
-    row["parsed"] = [a[0] * 1.01, a[1]]
+    row["reply"] = f"ANSWER: {a[0] * 1.01}, {a[1]}"         # the reply counts, not what was read from it earlier
     raw.write_text("".join(lines[:-1]) + json.dumps(row) + "\n")
     with pytest.raises(SystemExit, match="read these answers first"):
         eee.convert(results / "lab_reader-hard", tmp_path)

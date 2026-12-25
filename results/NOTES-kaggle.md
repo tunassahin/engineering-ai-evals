@@ -30,12 +30,12 @@ times. In `almost-006` it lists the loads at 0.5, 1, 4.5 and 5.5 m on a 6 m beam
 
 ## The same beams in words
 
-Same loads, same dimensions, as a list and without a drawing. Five models are complete. gpt-6.2-sol stopped after 15 because
-the daily quota ran out.
+Same loads, same dimensions, as a list and without a drawing.
 
 | Model | From the drawing | In words | Almost symmetrical | Missing dimension |
 |---|---:|---:|---:|---:|
 | google/gemma-4-31b | 160 | 160 | 40 → 40 | 40 → 40 |
+| openai/gpt-6.2-sol | 159 | 160 | 39 → 40 | 40 → 40 |
 | anthropic/claude-sonnet-5-5 | 158 | 159 | 39 → 40 | 40 → 40 |
 | openai/gpt-6-luna | 144 | 153 | 35 → 37 | 31 → 37 |
 | anthropic/claude-haiku-5-5 | 146 | 152 | 34 → 35 | 38 → 39 |
@@ -53,6 +53,10 @@ it got 7 of the same 8 beams wrong. gpt-6-luna misplaces the loads in 6 of its 9
 
 Three answers in words were borderline. All three count as wrong, reasons in the `review.json` files: two slips in adding up,
 and one largest moment taken at mid-span "due to the symmetry". Claude read these three too.
+
+**One answer the grader missed.** For `almost-003`, gpt-6.2-sol ended with `ANSWER: 25.333…, 26`. That is right, but the program that
+reads the last line didn't know the three dots and wrote down "no answer". It knows them now, all stored replies were read again,
+and this was the only one of 2,380 that changed. `raw.jsonl` still has the empty entry from the day of the run.
 
 ## What this doesn't show
 

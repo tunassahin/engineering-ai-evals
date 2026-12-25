@@ -92,6 +92,7 @@ Right answers from the drawing → for the same beams in words, of 40 per kind:
 | Model | Six loads, many short steps | Almost symmetrical | Dimensions from both ends | One dimension to work out | All 160 |
 |---|---|---|---|---|---|
 | google/gemma-4-31b | 40 → 40 | 40 → 40 | 40 → 40 | 40 → 40 | 160 → 160 |
+| openai/gpt-6.2-sol | 40 → 40 | 39 → 40 | 40 → 40 | 40 → 40 | 159 → 160 |
 | anthropic/claude-sonnet-5-5 | 40 → 39 | 39 → 40 | 39 → 40 | 40 → 40 | 158 → 159 |
 | openai/gpt-6-luna | 39 → 40 | 35 → 37 | 39 → 39 | 31 → 37 | 144 → 153 |
 | anthropic/claude-haiku-5-5 | 36 → 38 | 34 → 35 | 38 → 40 | 38 → 39 | 146 → 152 |
