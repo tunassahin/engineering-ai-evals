@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from evals import hard
 from evals.run_model import FORMAT, parse_answer
 from evals.sketchbench import _ok
 
@@ -12,8 +13,13 @@ ROOT = Path(__file__).parent.parent
 spec = importlib.util.spec_from_file_location("sketchbench_utils", ROOT / "integrations/lmms_eval/sketchbench/utils.py")
 utils = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(utils)
-KEY = json.loads((ROOT / "sketchbench-hard/key.json").read_text())["key"]
 RAW = sorted(p for p in (ROOT / "results").rglob("raw.jsonl") if "-hard" in p.parent.name)
+
+
+@pytest.fixture(scope="module")
+def key(tmp_path_factory):
+    out = hard.write_suite(40, 2028, tmp_path_factory.mktemp("hard") / "suite", images=False)
+    return json.loads((out / "key.json").read_text())["key"]
 
 
 def test_same_prompt():
@@ -21,10 +27,10 @@ def test_same_prompt():
 
 
 @pytest.mark.parametrize("path", RAW, ids=lambda p: str(p.parent.relative_to(ROOT / "results")))
-def test_same_verdict(path):
+def test_same_verdict(path, key):
     for line in path.read_text().splitlines():
         r = json.loads(line)
-        k = KEY[r["id"]]
+        k = key[r["id"]]
         doc = {"reaction_b_kn": k["answers"][0], "max_moment_knm": k["answers"][1], "kind": k["variant"]}
         got = utils.sketchbench_process_results(doc, [r["reply"] or ""])
         assert got["accuracy"] == got[f"accuracy_{k['variant']}"] == float(_ok(parse_answer(r["reply"] or ""), k["answers"])), r["id"]
