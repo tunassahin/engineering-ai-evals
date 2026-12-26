@@ -1,0 +1,429 @@
+{
+  "results": {
+    "sketchbench": {
+      " ": " ",
+      "alias": "sketchbench"
+    },
+    "sketchbench_hard": {
+      "alias": " - sketchbench_hard",
+      "accuracy,none": 0.725,
+      "accuracy_stderr,none": 0.07149950690165274,
+      "accuracy_stderr_clt,none": 0.07149950690165274,
+      "accuracy_stderr_clustered,none": "N/A",
+      "answered,none": 1.0,
+      "answered_stderr,none": 0.0,
+      "answered_stderr_clt,none": 0.0,
+      "answered_stderr_clustered,none": "N/A",
+      "accuracy_baselines,none": 1.0,
+      "accuracy_baselines_stderr,none": 0.0,
+      "accuracy_baselines_stderr_clt,none": 0.0,
+      "accuracy_baselines_stderr_clustered,none": "N/A",
+      "accuracy_almost,none": 0.3333333333333333,
+      "accuracy_almost_stderr,none": 0.1421338109037403,
+      "accuracy_almost_stderr_clt,none": 0.1421338109037403,
+      "accuracy_almost_stderr_clustered,none": "N/A",
+      "accuracy_crowded,none": 0.8888888888888888,
+      "accuracy_crowded_stderr,none": 0.11111111111111112,
+      "accuracy_crowded_stderr_clt,none": 0.11111111111111112,
+      "accuracy_crowded_stderr_clustered,none": "N/A",
+      "accuracy_missing,none": 0.7777777777777778,
+      "accuracy_missing_stderr,none": 0.1469861839480328,
+      "accuracy_missing_stderr_clt,none": 0.1469861839480328,
+      "accuracy_missing_stderr_clustered,none": "N/A"
+    },
+    "sketchbench_hard_words": {
+      "alias": " - sketchbench_hard_words",
+      "accuracy,none": 0.8,
+      "accuracy_stderr,none": 0.06405126152203486,
+      "accuracy_stderr_clt,none": 0.06405126152203486,
+      "accuracy_stderr_clustered,none": "N/A",
+      "answered,none": 1.0,
+      "answered_stderr,none": 0.0,
+      "answered_stderr_clt,none": 0.0,
+      "answered_stderr_clustered,none": "N/A",
+      "accuracy_baselines,none": 1.0,
+      "accuracy_baselines_stderr,none": 0.0,
+      "accuracy_baselines_stderr_clt,none": 0.0,
+      "accuracy_baselines_stderr_clustered,none": "N/A",
+      "accuracy_almost,none": 0.3333333333333333,
+      "accuracy_almost_stderr,none": 0.1421338109037403,
+      "accuracy_almost_stderr_clt,none": 0.1421338109037403,
+      "accuracy_almost_stderr_clustered,none": "N/A",
+      "accuracy_crowded,none": 1.0,
+      "accuracy_crowded_stderr,none": 0.0,
+      "accuracy_crowded_stderr_clt,none": 0.0,
+      "accuracy_crowded_stderr_clustered,none": "N/A",
+      "accuracy_missing,none": 1.0,
+      "accuracy_missing_stderr,none": 0.0,
+      "accuracy_missing_stderr_clt,none": 0.0,
+      "accuracy_missing_stderr_clustered,none": "N/A"
+    }
+  },
+  "group_subtasks": {
+    "sketchbench": [
+      "sketchbench_hard",
+      "sketchbench_hard_words"
+    ]
+  },
+  "configs": {
+    "sketchbench_hard": {
+      "task": "sketchbench_hard",
+      "dataset_path": "tunassahin/sketchbench",
+      "dataset_name": "hard",
+      "test_split": "test",
+      "full_docs": false,
+      "process_results_use_image": false,
+      "doc_to_visual": "<function sketchbench_doc_to_visual at 0x7f240c4749a0>",
+      "doc_to_text": "<function sketchbench_doc_to_text at 0x7f240c475080>",
+      "doc_to_target": "<function sketchbench_doc_to_target at 0x7f240c475760>",
+      "stateful": false,
+      "process_results": "<function sketchbench_process_results at 0x7f240c475da0>",
+      "description": "",
+      "target_delimiter": " ",
+      "fewshot_delimiter": "\n\n",
+      "num_fewshot": 0,
+      "metric_list": [
+        {
+          "metric": "accuracy",
+          "aggregation": "mean",
+          "higher_is_better": true
+        },
+        {
+          "metric": "answered",
+          "aggregation": "mean",
+          "higher_is_better": true
+        },
+        {
+          "metric": "accuracy_crowded",
+          "aggregation": "mean",
+          "higher_is_better": true
+        },
+        {
+          "metric": "accuracy_almost",
+          "aggregation": "mean",
+          "higher_is_better": true
+        },
+        {
+          "metric": "accuracy_baselines",
+          "aggregation": "mean",
+          "higher_is_better": true
+        },
+        {
+          "metric": "accuracy_missing",
+          "aggregation": "mean",
+          "higher_is_better": true
+        }
+      ],
+      "output_type": "generate_until",
+      "generation_kwargs": {
+        "max_new_tokens": 8192,
+        "temperature": 0.0,
+        "do_sample": false,
+        "until": [
+          "\n\n"
+        ]
+      },
+      "repeats": 1,
+      "should_decontaminate": false,
+      "score_key": "score",
+      "metadata": [
+        {
+          "version": 0.0
+        }
+      ],
+      "lmms_eval_specific_kwargs": {
+        "default": {
+          "pre_prompt": "",
+          "post_prompt": ""
+        },
+        "pre_prompt": "",
+        "post_prompt": ""
+      },
+      "auto_strip_thinking": false,
+      "score_failed_requests": false
+    },
+    "sketchbench_hard_words": {
+      "task": "sketchbench_hard_words",
+      "dataset_path": "tunassahin/sketchbench",
+      "dataset_name": "hard",
+      "test_split": "test",
+      "full_docs": false,
+      "process_results_use_image": false,
+      "doc_to_visual": "<function sketchbench_no_visual at 0x7f240d6ceac0>",
+      "doc_to_text": "<function sketchbench_doc_to_text_in_words at 0x7f240d6cf100>",
+      "doc_to_target": "<function sketchbench_doc_to_target at 0x7f240d6cf740>",
+      "stateful": false,
+      "process_results": "<function sketchbench_process_results at 0x7f240d6cfd80>",
+      "description": "",
+      "target_delimiter": " ",
+      "fewshot_delimiter": "\n\n",
+      "num_fewshot": 0,
+      "metric_list": [
+        {
+          "metric": "accuracy",
+          "aggregation": "mean",
+          "higher_is_better": true
+        },
+        {
+          "metric": "answered",
+          "aggregation": "mean",
+          "higher_is_better": true
+        },
+        {
+          "metric": "accuracy_crowded",
+          "aggregation": "mean",
+          "higher_is_better": true
+        },
+        {
+          "metric": "accuracy_almost",
+          "aggregation": "mean",
+          "higher_is_better": true
+        },
+        {
+          "metric": "accuracy_baselines",
+          "aggregation": "mean",
+          "higher_is_better": true
+        },
+        {
+          "metric": "accuracy_missing",
+          "aggregation": "mean",
+          "higher_is_better": true
+        }
+      ],
+      "output_type": "generate_until",
+      "generation_kwargs": {
+        "max_new_tokens": 8192,
+        "temperature": 0.0,
+        "do_sample": false,
+        "until": [
+          "\n\n"
+        ]
+      },
+      "repeats": 1,
+      "should_decontaminate": false,
+      "score_key": "score",
+      "metadata": [
+        {
+          "version": 0.0
+        }
+      ],
+      "lmms_eval_specific_kwargs": {
+        "default": {
+          "pre_prompt": "",
+          "post_prompt": ""
+        },
+        "pre_prompt": "",
+        "post_prompt": ""
+      },
+      "auto_strip_thinking": false,
+      "score_failed_requests": false
+    }
+  },
+  "versions": {
+    "sketchbench_hard": "Yaml",
+    "sketchbench_hard_words": "Yaml"
+  },
+  "n-shot": {
+    "sketchbench_hard": 0,
+    "sketchbench_hard_words": 0
+  },
+  "higher_is_better": {
+    "sketchbench": {
+      "accuracy": true,
+      "answered": true,
+      "accuracy_crowded": true,
+      "accuracy_almost": true,
+      "accuracy_baselines": true,
+      "accuracy_missing": true
+    },
+    "sketchbench_hard": {
+      "accuracy": true,
+      "answered": true,
+      "accuracy_crowded": true,
+      "accuracy_almost": true,
+      "accuracy_baselines": true,
+      "accuracy_missing": true
+    },
+    "sketchbench_hard_words": {
+      "accuracy": true,
+      "answered": true,
+      "accuracy_crowded": true,
+      "accuracy_almost": true,
+      "accuracy_baselines": true,
+      "accuracy_missing": true
+    }
+  },
+  "n-samples": {
+    "sketchbench_hard": {
+      "original": 160,
+      "effective": 40
+    },
+    "sketchbench_hard_words": {
+      "original": 160,
+      "effective": 40
+    }
+  },
+  "config": {
+    "model": "openai",
+    "model_args": "model_version=google/gemini-3.5-flash-lite,timeout=600,num_concurrent=4",
+    "model_backend": "lmms_eval.models.chat.openai.OpenAICompatible (chat)",
+    "batch_size": "1",
+    "batch_sizes": [],
+    "device": null,
+    "use_cache": null,
+    "limit": 40.0,
+    "offset": 0,
+    "bootstrap_iters": 100000,
+    "process_docs_parallel": 4,
+    "gen_kwargs": "",
+    "random_seed": 0,
+    "numpy_seed": 1234,
+    "torch_seed": 1234,
+    "fewshot_seed": 1234,
+    "resolved_cli_args": {
+      "config": "",
+      "model": "openai",
+      "tasks": "sketchbench",
+      "model_args": "model_version=google/gemini-3.5-flash-lite,timeout=600,num_concurrent=4",
+      "launcher_args": null,
+      "num_fewshot": null,
+      "batch_size": "1",
+      "max_batch_size": null,
+      "device": null,
+      "output_path": "/kaggle/working/lmms",
+      "limit": 40.0,
+      "offset": 0,
+      "use_cache": null,
+      "cache_requests": null,
+      "fail_on_error": false,
+      "check_integrity": false,
+      "write_out": false,
+      "log_samples": true,
+      "wandb_log_samples": false,
+      "swanlab_log_samples": false,
+      "log_samples_suffix": "model_outputs",
+      "system_instruction": null,
+      "apply_chat_template": false,
+      "fewshot_as_multiturn": false,
+      "show_config": false,
+      "include_path": null,
+      "gen_kwargs": "",
+      "reasoning_tags": "[[\"<think>\", \"</think>\"], [\"<analysis>\", \"</analysis>\"]]",
+      "verbosity": "INFO",
+      "wandb_args": "",
+      "swanlab_args": "",
+      "timezone": "Asia/Singapore",
+      "hf_hub_log_args": ",output_path=/kaggle/working/lmms",
+      "predict_only": false,
+      "seed": [
+        0,
+        1234,
+        1234,
+        1234
+      ],
+      "trust_remote_code": false,
+      "process_with_media": false,
+      "process_docs_parallel": 4,
+      "agentic_trace_mode": "basic",
+      "force_simple": false,
+      "tui": false,
+      "repeats": 1,
+      "baseline": null,
+      "max_tokens": null,
+      "power_analysis": false,
+      "effect_size": 0.03,
+      "alpha": 0.05,
+      "power": 0.8,
+      "correlation": 0.5,
+      "std_a": null,
+      "std_b": null
+    }
+  },
+  "git_hash": "b328f2b",
+  "git_branch": "main",
+  "lmms_eval_version": "main@b328f2b",
+  "date": "20261226_202305",
+  "throughput": {
+    "total_gen_tokens": 90954,
+    "total_elapsed_time": 227.1747851371765,
+    "avg_speed": 400.37013766769326
+  },
+  "usage": {
+    "total": {
+      "input_tokens": 56791,
+      "output_tokens": 90954,
+      "reasoning_tokens": 0,
+      "total_tokens": 147745,
+      "n_api_calls": 80
+    },
+    "by_task": {
+      "_unknown": {
+        "input_tokens": 56791,
+        "output_tokens": 90954,
+        "reasoning_tokens": 0,
+        "total_tokens": 147745,
+        "n_api_calls": 80
+      }
+    },
+    "by_source": {
+      "model": {
+        "input_tokens": 56791,
+        "output_tokens": 90954,
+        "reasoning_tokens": 0,
+        "total_tokens": 147745,
+        "n_api_calls": 80
+      }
+    },
+    "budget_exceeded": false,
+    "budget_total_tokens": null
+  },
+  "efficiency": {
+    "by_task": {
+      "sketchbench_hard": {
+        "docs": 40.0,
+        "docs_with_token_counts": 40.0,
+        "total_input_tokens": 47723.0,
+        "total_output_tokens": 48112.0,
+        "total_tokens": 95835.0,
+        "total_correct_score": 29.0,
+        "avg_output_tokens_per_sample": 1202.8,
+        "tokens_per_correct_answer": 1659.0344827586207
+      },
+      "sketchbench_hard_words": {
+        "docs": 40.0,
+        "docs_with_token_counts": 40.0,
+        "total_input_tokens": 9068.0,
+        "total_output_tokens": 42842.0,
+        "total_tokens": 51910.0,
+        "total_correct_score": 32.0,
+        "avg_output_tokens_per_sample": 1071.05,
+        "tokens_per_correct_answer": 1338.8125
+      }
+    },
+    "overall": {
+      "docs": 80.0,
+      "docs_with_token_counts": 80.0,
+      "total_input_tokens": 56791.0,
+      "total_output_tokens": 90954.0,
+      "total_tokens": 147745.0,
+      "total_correct_score": 61.0,
+      "avg_output_tokens_per_sample": 1136.925,
+      "tokens_per_correct_answer": 1491.049180327869
+    }
+  },
+  "task_hashes": {
+    "sketchbench_hard": "3e07ba93164473fbecd205344131a277a73e2e1bf18ef73f4b0d984a69efb57a",
+    "sketchbench_hard_words": "3e07ba93164473fbecd205344131a277a73e2e1bf18ef73f4b0d984a69efb57a"
+  },
+  "model_source": "openai",
+  "model_name": "google/gemini-3.5-flash-lite",
+  "model_name_sanitized": "google__gemini-3.5-flash-lite",
+  "system_instruction": null,
+  "system_instruction_sha": null,
+  "fewshot_as_multiturn": false,
+  "chat_template": null,
+  "chat_template_sha": null,
+  "start_time": 300.527745347,
+  "end_time": 366.9641926,
+  "total_evaluation_time_seconds": "66.43644725299998"
+}
