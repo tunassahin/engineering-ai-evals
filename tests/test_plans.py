@@ -36,7 +36,8 @@ def number(t):
 def beam(bad):
     def answer(t):
         m = hard.misreadings(t).get("put the next number into the gap")
-        return two(m[0] if m and number(t) <= bad else t.answers)
+        seen = m and not hard._ok(list(m[0]), list(t.answers))      # on a few beams it hides inside the tolerance and has to be read
+        return two(m[0] if seen and number(t) <= bad else t.answers)
     return answer
 
 
