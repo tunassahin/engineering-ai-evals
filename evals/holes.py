@@ -29,6 +29,7 @@ from collections import Counter
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from .review import read_verdicts
 from .run_model import _fingerprint, read_raw
 from .stats import paired_difference, sign_test, wilson
 
@@ -191,13 +192,13 @@ def write_suite(n: int, seed: int, out: str | Path, images: bool = True) -> Path
 
 # --- report ----------------------------------------------------------------------
 
-_ABOUT = {
+ABOUT = {
     "gap": re.compile(r"\bmissing\b|unlabel|\b(?:not|isn't|no) (?:\w+ )?(?:given|shown|label\w*|specified|dimensioned|marked|provided|stated)|\bno (?:number|value|dimension)\b"
                       r"|unspecified|unmarked|undimensioned|\bblank\b|\bomitted\b|without a (?:number|value|label|dimension)", re.I),
     "clash": re.compile(r"contradict|inconsisten|discrepan|conflict|mismatch|(?:does|do)(?: not|n't) (?:add|match|agree|equal|sum)|disagree"
                         r"|not (?:add up|equal|match|consistent)", re.I),
 }
-_ABOUT["marked"] = _ABOUT["gap"]
+ABOUT["marked"] = ABOUT["gap"]
 
 
 class HoleRun:
@@ -218,6 +219,7 @@ class HoleRun:
             raise ValueError(f"{folder} was run on another suite")
         self.tasks = {p.id: p for p in build_holes(m["n"], m["seed"])}
         self.rows = {r["id"]: r for r in read_raw(self.folder / "raw.jsonl", parse)}
+        self.said = read_verdicts(self.folder, "says", {i for i, p in self.tasks.items() if p.kind != "full" and i in self.rows})
         self.complete = self.rows.keys() == self.tasks.keys()
         self.name = self.meta.get("model") or self.folder.name
 
@@ -256,8 +258,10 @@ class HoleRun:
         return "left the step out" if abs(u) <= TOL else "another number in the gap"
 
     def says_so(self, i: str) -> bool:
-        """Does the reply mention the fault? A word search, for sorting the replies before somebody reads them."""
-        rx = _ABOUT.get(self.tasks[i].kind)
+        """Does the reply mention the fault? What a reader wrote into reading.json, or else a search for words."""
+        if i in self.said:
+            return self.said[i]
+        rx = ABOUT.get(self.tasks[i].kind)
         return bool(rx and rx.search(self.rows[i]["reply"]))
 
 
@@ -298,7 +302,8 @@ def markdown(runs: list[HoleRun]) -> str:
         out.append(f"| {r.name} | " + ("; ".join(f"{s}: {c}" for s, c in slips.most_common()) or "never wrong")
                    + f" | {sum(map(r.says_so, gap))} of {len(gap)} | {sum(map(r.says_so, clash))} of {len(clash)}"
                    + f" | {sum(r.slip(i) == 'took the wrong number' for i in clash)} of {len(clash)} |")
-    out += ["", "The two columns on what a reply mentions come from a search for words and still have to be read."]
+    if not all(i in r.said for r in runs for i in r.ids("clash")):
+        out += ["", "What a reply mentions comes from a search for words where nobody has read it yet."]
     return "\n".join(out)
 
 

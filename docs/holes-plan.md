@@ -23,6 +23,10 @@ Gemini 3.5 Flash-Lite, GPT-6 Luna, Claude Haiku 5.5, Gemma 4 31B, GPT-6.2 Sol an
 
 Six models are compared, so a single p-value below 0.05 is weak evidence. The claim that the error also happens on plates needs at least two models with p below 0.01, or the three small models together putting a neighbour's number into the gap in at least 10 of 120 answers.
 
+## What this can see
+
+For a single model, p below 0.01 needs at least 8 plates lost to the gap. In a simulation of a model that is otherwise always right, a loss of 25 points is found eight times out of ten, one of 15 points only once in four. That is why the three small models also count together.
+
 ## Expected before the run
 
 Fewer errors than on the beams: the question asks for positions, so the model has to go through the chain step by step, while on a beam the positions are only on the way to the answer. Few replies will say that the chain doesn't add up.
@@ -33,4 +37,4 @@ Six of these drawings, three of them with a missing number, are also shown to pe
 
 ## Changes
 
-None.
+Still 26 December 2026, before the first run: the section "What this can see" was added. The rules above are in `evals/plans.py`, which was written before the run as well.

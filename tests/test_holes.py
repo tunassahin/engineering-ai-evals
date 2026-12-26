@@ -124,7 +124,7 @@ def test_slips(how, name, tmp_path):
 
 def test_words_are_found():
     def says(kind, text):
-        return bool(holes._ABOUT[kind].search(text))
+        return bool(holes.ABOUT[kind].search(text))
     for t in ("the fourth dimension is missing", "The spacing between holes 3 and 4 is not given", "is unlabeled", "has no label", "isn't dimensioned", "is not explicitly labelled"):
         assert says("gap", t), t
     for t in ("Hole 3 is at 65 + 75 = 140 mm", "from left to right: 65, 75, 50, 45, 30"):

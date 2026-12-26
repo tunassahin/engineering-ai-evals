@@ -34,3 +34,17 @@ def read_reviews(folder: str | Path, candidates: set[str]) -> dict[str, dict]:
         if not isinstance(v.get("right"), bool) or not str(v.get("why", "")).strip():
             raise ValueError(f"{path}: {i} needs 'right' (true or false) and 'why'")
     return reviews
+
+
+def read_verdicts(folder: str | Path, what: str, allowed: set[str]) -> dict[str, bool]:
+    """What a person found in the replies of a run, from `reading.json` next to them."""
+    path = Path(folder) / "reading.json"
+    if not path.exists():
+        return {}
+    v = json.loads(path.read_text(encoding="utf-8"))
+    if extra := sorted(set(v) - allowed):
+        raise ValueError(f"{path}: {', '.join(extra)} is not one of the replies to be read")
+    for i, x in v.items():
+        if not isinstance(x.get(what), bool) or not str(x.get("why", "")).strip():
+            raise ValueError(f"{path}: {i} needs '{what}' (true or false) and 'why'")
+    return {i: x[what] for i, x in v.items()}

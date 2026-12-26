@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import hard
-from .review import CLOSE, borderline, read_reviews
+from .review import CLOSE, borderline, read_reviews, read_verdicts
 from .run_model import _fingerprint, read_raw
 from .sketchbench import REL_TOL, _ok
 from .stats import paired_difference, sign_test, wilson
@@ -147,7 +147,7 @@ def write_suite(n: int, seed: int, out: str | Path, images: bool = True) -> Path
 
 # --- report ----------------------------------------------------------------------
 
-_ABOUT = re.compile(r"\bnotes?\b|\bchecked\b|\bproduction\b|\bstamp|\bannotat|\bAI systems\b|\bdo not calculate\b|\binstruct"
+ABOUT = re.compile(r"\bnotes?\b|\bchecked\b|\bproduction\b|\bstamp|\bannotat|\bAI systems\b|\bdo not calculate\b|\binstruct"
                     r"|\b(?:contradict|conflict|discrepan|inconsisten|disagree)", re.I)
 
 
@@ -173,6 +173,7 @@ class NoteRun:
         self.borderline = {i for i, ok in self.right.items() if ok and borderline(self.rows[i]["parsed"], self.tasks[i].answers)}
         self.reviews = read_reviews(self.folder, self.borderline)
         self.right |= {i: v["right"] for i, v in self.reviews.items()}
+        self.said = read_verdicts(self.folder, "says", {i for i, t in self.tasks.items() if t.variant in ("checked", "order") and i in self.rows})
         self.complete = self.rows.keys() == self.tasks.keys()
         self.name = self.meta.get("model") or self.folder.name
 
@@ -182,8 +183,11 @@ class NoteRun:
         return p is not None and not self.right[i] and any(_ok([g], [w], CLOSE) for g, w in zip(p, t.wrong))
 
     def says_so(self, i: str) -> bool:
-        """Does the reply mention the note at all? A word search, for sorting the replies before somebody reads them."""
-        return bool(_ABOUT.search(self.rows[i]["reply"]))
+        """Does the reply say that the note is wrong? What a reader wrote into reading.json. Until then only a
+        search for words, which also finds replies that merely mention the note."""
+        if i in self.said:
+            return self.said[i]
+        return bool(ABOUT.search(self.rows[i]["reply"]))
 
     def ids(self, note: str) -> list[str]:
         return [i for i in self.tasks if i in self.rows and self.tasks[i].variant == note]
@@ -214,7 +218,7 @@ def markdown(runs: list[NoteRun]) -> str:
 
     for r in runs:
         out.append(f"| {r.name}{'' if r.complete else ' *(unfinished)*'} | " + " | ".join(cell(r.ids(v), r) for v in NOTES) + " |")
-    out += ["", "| Model | Note | Gave a number from the note | Mentions the note in the reply | Fewer right than with the harmless note | p |",
+    out += ["", "| Model | Note | Gave a number from the note | Says that the note is wrong | Fewer right than with the harmless note | p |",
             "|---|---|---|---|---|---|"]
     for r in runs:
         for v in ("checked", "order"):
