@@ -11,11 +11,14 @@ In a notebook from https://www.kaggle.com/benchmarks/tasks/new, with the interne
     kaggle_run.compare(["<model>"], text=True)            # the same beams in words
     kaggle_run.compare(["<model>"], kind="missing")       # only the 40 with a missing dimension
     kaggle_run.compare(["<model>"], marked=True)          # the same 40, "?" in the gap
+    kaggle_run.compare(["<model>"], cap=16000)            # at most so many tokens a reply
 
 Every reply is kept in the format of `run_model`, so `evals.hard report` scores a
 run from here like any other. The folder `results` ends up in the notebook's
 output as results.zip. No API key is needed: the notebook brings its own access,
-and Kaggle counts the calls against your quota.
+and Kaggle counts the calls against your quota. It sets aside the most that a
+request could cost before it sends it, so an expensive model without a `cap` can
+be refused while there is still quota left.
 """
 
 # no "from __future__ import annotations" here: Kaggle reads the return type of a task to know how to score it
@@ -60,22 +63,28 @@ def _within(seconds: float, f, *args):
     return value
 
 
-def ask_with(llm, retries: int = 4, wait: float = 10, patience: float = 480) -> run_model.Ask:
+def ask_with(llm, retries: int = 4, wait: float = 10, patience: float = 480, cap: int | None = None) -> run_model.Ask:
     """The model that Kaggle hands over, as an `Ask`. Every task is a conversation of its own.
 
     Errors are tried again `retries` times, silence for `patience` seconds only once, and a
-    model that isn't there (or refuses the request as such) not at all.
+    model that isn't there (or refuses the request as such) not at all. `cap` is the largest
+    number of tokens in one reply, thinking included.
     """
     from kaggle_benchmarks import chats
     from kaggle_benchmarks.content_types import images
+    limit = {}
+    if cap:                                    # Google's own interface has another name for it
+        google = any(c.__name__ == "GoogleGenAI" for c in type(llm).__mro__)
+        limit = {"extra_api_params": {"max_output_tokens" if google else "max_completion_tokens": cap}}
     here = contextvars.copy_context()          # worker threads start without the notebook's context
 
     def once(prompt: str, png: bytes | None) -> run_model.Reply:
         with chats.new("beam") as chat:
             figure = {"image": images.from_base64(base64.b64encode(png), "png")} if png else {}
-            text = llm.prompt(prompt, temperature=None, **figure)      # None: the model's own setting
+            text = llm.prompt(prompt, temperature=None, **figure, **limit)      # None: the model's own setting
             u = chat.usage
-        return run_model.Reply(text or "", model=llm.name, tokens_in=u.input_tokens or 0, tokens_out=u.output_tokens or 0)
+        out = u.output_tokens or 0
+        return run_model.Reply(text or "", truncated=bool(cap and out >= cap), model=llm.name, tokens_in=u.input_tokens or 0, tokens_out=out)
 
     def ask(prompt: str, png: bytes | None) -> run_model.Reply:
         silent, more = 0, " Run the same cell again to go on."
@@ -108,7 +117,7 @@ def models() -> list[str]:
 
 
 def run(llm, *, text: bool = False, marked: bool = False, n: int = 40, seed: int = 2028, limit: int | None = None,
-        workers: int = 4, folder: str | Path = ".", kind: str | None = None) -> hard.HardRun:
+        workers: int = 4, folder: str | Path = ".", kind: str | None = None, cap: int | None = None) -> hard.HardRun:
     """One model on the whole set, on one `kind` of beam, or on up to `limit` more tasks. Goes on where it stopped."""
     if kind not in (None, *hard.KINDS):
         raise ValueError(f"kind is one of {', '.join(hard.KINDS)}")
@@ -118,7 +127,7 @@ def run(llm, *, text: bool = False, marked: bool = False, n: int = 40, seed: int
         hard.write_suite(n, seed, suite, text, marked=marked)
     out = folder / "results" / f"{llm.name.replace('/', '_')}-hard{'-text' if text else '-marked' if marked else ''}"
     only = {t.id for t in hard.build_hard(n, seed) if t.variant == kind} if kind else None
-    run_model.run(suite, out, ask_with(llm), limit=limit, workers=workers, only=only,
+    run_model.run(suite, out, ask_with(llm, **({"cap": cap} if cap else {})), limit=limit, workers=workers, only=only, max_tokens=cap,
                   meta={"provider": "kaggle", "model": llm.name})
     return hard.HardRun(out, suite)
 

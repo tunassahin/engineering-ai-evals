@@ -171,3 +171,29 @@ def test_kaggle_silence_and_missing_models(monkeypatch):
         kaggle_run.ask_with(llm("lab/silent", never.wait), patience=0.05)("q", None)
     never.set()
     assert calls == ["lab/gone", "lab/silent", "lab/silent"]
+
+
+def test_kaggle_token_cap(tmp_path, monkeypatch):
+    kbench = pytest.importorskip("kaggle_benchmarks")
+    monkeypatch.setenv("BENCHMARK_MODE", "TESTING")
+    from kaggle_benchmarks.actors.llms import LLMResponse
+
+    from evals import kaggle_run
+    sent, used = [], [5]
+
+    class Fake(kbench.LLMChat):
+        def invoke(self, messages, system=None, **kw):
+            sent.append(kw)
+            return LLMResponse(content="ANSWER: 1, 2", meta={"input_tokens": 10, "output_tokens": used[0]})
+
+    class GoogleGenAI(Fake):
+        pass
+    assert not kaggle_run.ask_with(Fake(name="lab/a"), cap=100)("q", None).truncated
+    kaggle_run.ask_with(GoogleGenAI(name="lab/b"), cap=100)("q", None)
+    kaggle_run.ask_with(Fake(name="lab/c"))("q", None)
+    assert sent[0]["max_completion_tokens"] == 100 and sent[1]["max_output_tokens"] == 100
+    assert not {"max_completion_tokens", "max_output_tokens"} & set(sent[2])
+    used[0] = 100
+    assert kaggle_run.ask_with(Fake(name="lab/d"), cap=100)("q", None).truncated
+    r = kaggle_run.run(Fake(name="lab/e"), folder=tmp_path, n=1, seed=SEED, kind="missing", cap=200)
+    assert r.meta["max_tokens"] == 200 and sent[-1]["max_completion_tokens"] == 200
