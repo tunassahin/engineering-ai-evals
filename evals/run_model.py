@@ -162,7 +162,7 @@ def cost(rows, price: tuple[float, float] | None) -> float | None:
                for r in rows) / 1e6
 
 
-def read_raw(path: Path) -> list[dict]:
+def read_raw(path: Path, parse: Callable[[str], "list[float] | None"] = parse_answer) -> list[dict]:
     """Every complete record; a line that was cut off when a run was killed is left out.
     The numbers are read from the reply again, so that a correction in `parse_answer` reaches runs made before it."""
     rows = []
@@ -172,7 +172,7 @@ def read_raw(path: Path) -> list[dict]:
         except json.JSONDecodeError:
             continue
         if "reply" in row and not row.get("truncated"):
-            row["parsed"] = parse_answer(row["reply"])
+            row["parsed"] = parse(row["reply"])
         rows.append(row)
     return rows
 
@@ -185,15 +185,17 @@ def _fingerprint(suite: Path) -> str:
 def run(suite: str | Path, out: str | Path, ask: Ask, *, limit: int | None = None,
         meta: dict | None = None, pause: float = 0.0, workers: int = 1,
         max_tokens: int | None = None, price: tuple[float, float] | None = None,
-        max_cost: float | None = None, rpm: float | None = None, only: set[str] | None = None) -> dict:
-    """`only`: ask just these tasks now. The rest stays open for a later run into the same folder."""
+        max_cost: float | None = None, rpm: float | None = None, only: set[str] | None = None,
+        fmt: str = FORMAT, parse: Callable[[str], "list[float] | None"] = parse_answer) -> dict:
+    """`only`: ask just these tasks now. The rest stays open for a later run into the same folder.
+    `fmt` and `parse`: how the answer line has to look and how it is read, for a set that asks for something else than two numbers."""
     if max_cost is not None and price is None:
         raise ValueError("a cost limit needs the price per million tokens")
     suite, out = Path(suite), Path(out)
     out.mkdir(parents=True, exist_ok=True)
     answers_path, raw_path, meta_path = out / "answers.json", out / "raw.jsonl", out / "meta.json"
     info = (meta or {}) | {"suite": str(suite), "suite_sha256": _fingerprint(suite),
-                           "format": FORMAT.strip(), "max_tokens": max_tokens,
+                           "format": fmt.strip(), "max_tokens": max_tokens,
                            "price_usd_per_mtok": list(price) if price else None,
                            "suite_meta": json.loads((suite / "key.json").read_text())["meta"]}
     if meta_path.exists() and raw_path.exists():
@@ -206,7 +208,7 @@ def run(suite: str | Path, out: str | Path, ask: Ask, *, limit: int | None = Non
 
     # raw.jsonl is the record; answers.json is derived from it. A run killed between the two
     # writes, or halfway through a line, must not lose or skip a task.
-    rows = read_raw(raw_path)
+    rows = read_raw(raw_path, parse)
     if rows:
         raw_path.write_text("".join(json.dumps(r) + "\n" for r in rows))
     latest = {r["id"]: r for r in rows}
@@ -242,10 +244,10 @@ def run(suite: str | Path, out: str | Path, ask: Ask, *, limit: int | None = Non
         if stop.is_set():
             return
         t0 = time.monotonic()
-        reply = ask(it["prompt"] + FORMAT, (suite / it["image"]).read_bytes() if it.get("image") else None)
+        reply = ask(it["prompt"] + fmt, (suite / it["image"]).read_bytes() if it.get("image") else None)
         if isinstance(reply, str):
             reply = Reply(reply)
-        parsed = None if reply.truncated else parse_answer(reply.text)
+        parsed = None if reply.truncated else parse(reply.text)
         row = {"id": it["id"], "reply": reply.text, "parsed": parsed, "truncated": reply.truncated,
                "stop": reply.stop, "model": reply.model, "tokens_in": reply.tokens_in,
                "tokens_out": reply.tokens_out, "seconds": round(time.monotonic() - t0, 1),

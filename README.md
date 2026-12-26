@@ -14,6 +14,8 @@ Every reference answer is computed in code, so anyone can check it. The tasks, t
 | [`evals/vision_tasks.py`](evals/vision_tasks.py) | Generator for beam statics sketches (values only in the image) and a **perturbed twin** for each, with ground truth from equilibrium |
 | [`evals/grade.py`](evals/grade.py) | Grader: per-task PASS/FAIL, accuracy on originals vs. twins, and the **perturbation gap** |
 | [`evals/sketchbench.py`](evals/sketchbench.py) | Scalable suite (original / perturbed / distractor) and its grader |
+| [`evals/notes.py`](evals/notes.py) | A beam with a wrong result written on the sheet and signed off as checked: does the model still give its own, and does it say so? Plan in [`docs/notes-plan.md`](docs/notes-plan.md), no results yet |
+| [`evals/holes.py`](evals/holes.py) | A plate with a row of holes, one dimension missing or contradicting the others; nothing to calculate but a sum. Plan in [`docs/holes-plan.md`](docs/holes-plan.md), no results yet |
 | [`evals/run_model.py`](evals/run_model.py) · [`evals/bench.py`](evals/bench.py) | Runner for Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model, with a cost estimate and a cost limit |
 | [`evals/report.py`](evals/report.py) · [`evals/stats.py`](evals/stats.py) · [`evals/review.py`](evals/review.py) | Results with 95 % intervals, an error analysis, model-against-model tests, the figure, and the borderline answers a person has to read |
 | [`evals/compare.py`](evals/compare.py) · [`evals/examples.py`](evals/examples.py) · [`evals/eee.py`](evals/eee.py) | Drawing against words, examples for a paper, and export to a shared format |

@@ -13,6 +13,7 @@ In a notebook from https://www.kaggle.com/benchmarks/tasks/new, with the interne
     kaggle_run.compare(["<model>"], marked=True)          # the same 40, "?" in the gap
     kaggle_run.compare(["<model>"], cap=16000)            # at most so many tokens a reply
     kaggle_run.compare_notes(["<model>"], limit=4)        # beams with a wrong result written on the sheet (evals.notes)
+    kaggle_run.compare_holes(["<model>"], limit=4)        # a plate with a row of holes and a missing number (evals.holes)
 
 Every reply is kept in the format of `run_model`, so `evals.hard report` scores a
 run from here like any other. The folder `results` ends up in the notebook's
@@ -33,7 +34,7 @@ import time
 from pathlib import Path
 
 from . import compare as versus
-from . import hard, run_model
+from . import hard, holes, run_model
 from . import notes as noted
 
 
@@ -147,6 +148,19 @@ def run_notes(llm, *, n: int = 40, seed: int = 2029, limit: int | None = None, w
     return noted.NoteRun(out, suite)
 
 
+def run_holes(llm, *, n: int = 40, seed: int = 2031, limit: int | None = None, workers: int = 4,
+              folder: str | Path = ".", cap: int | None = None) -> holes.HoleRun:
+    """One model on the plates with holes, or on up to `limit` more of them. Goes on where it stopped."""
+    folder = Path(folder)
+    suite = folder / holes.SUITE
+    if not (suite / "key.json").exists():
+        holes.write_suite(n, seed, suite)
+    out = folder / "results" / f"{llm.name.replace('/', '_')}-holes"
+    run_model.run(suite, out, ask_with(llm, **({"cap": cap} if cap else {})), limit=limit, workers=workers, max_tokens=cap,
+                  meta={"provider": "kaggle", "model": llm.name}, fmt=holes.FORMAT, parse=holes.parse)
+    return holes.HoleRun(out, suite)
+
+
 def _each(names: list[str], one, options: dict) -> list:
     """`one(llm, **options)` for every model. A model that fails doesn't stop the others."""
     llms, runs = _bench().llms, []
@@ -172,6 +186,13 @@ def compare_notes(names: list[str], **options) -> None:
     """Several models on the beams with notes, then one table and results.zip."""
     if runs := _each(names, run_notes, options):
         print("\n" + noted.markdown(runs))
+    _pack(Path(options.get("folder", ".")))
+
+
+def compare_holes(names: list[str], **options) -> None:
+    """Several models on the plates with holes, then one table and results.zip."""
+    if runs := _each(names, run_holes, options):
+        print("\n" + holes.markdown(runs))
     _pack(Path(options.get("folder", ".")))
 
 
