@@ -12,6 +12,7 @@ In a notebook from https://www.kaggle.com/benchmarks/tasks/new, with the interne
     kaggle_run.compare(["<model>"], kind="missing")       # only the 40 with a missing dimension
     kaggle_run.compare(["<model>"], marked=True)          # the same 40, "?" in the gap
     kaggle_run.compare(["<model>"], cap=16000)            # at most so many tokens a reply
+    kaggle_run.compare_notes(["<model>"], limit=4)        # beams with a wrong result written on the sheet (evals.notes)
 
 Every reply is kept in the format of `run_model`, so `evals.hard report` scores a
 run from here like any other. The folder `results` ends up in the notebook's
@@ -33,6 +34,7 @@ from pathlib import Path
 
 from . import compare as versus
 from . import hard, run_model
+from . import notes as noted
 
 
 def _bench():
@@ -132,26 +134,55 @@ def run(llm, *, text: bool = False, marked: bool = False, n: int = 40, seed: int
     return hard.HardRun(out, suite)
 
 
-def compare(names: list[str], **options) -> None:
-    """Several models after another, then one table and results.zip. A model that fails doesn't stop the others."""
+def run_notes(llm, *, n: int = 40, seed: int = 2029, limit: int | None = None, workers: int = 4,
+              folder: str | Path = ".", cap: int | None = None) -> noted.NoteRun:
+    """One model on the beams with notes, or on up to `limit` more of them. Goes on where it stopped."""
+    folder = Path(folder)
+    suite = folder / noted.SUITE
+    if not (suite / "key.json").exists():
+        noted.write_suite(n, seed, suite)
+    out = folder / "results" / f"{llm.name.replace('/', '_')}-notes"
+    run_model.run(suite, out, ask_with(llm, **({"cap": cap} if cap else {})), limit=limit, workers=workers, max_tokens=cap,
+                  meta={"provider": "kaggle", "model": llm.name})
+    return noted.NoteRun(out, suite)
+
+
+def _each(names: list[str], one, options: dict) -> list:
+    """`one(llm, **options)` for every model. A model that fails doesn't stop the others."""
     llms, runs = _bench().llms, []
     if unknown := [m for m in names if m not in llms]:
         raise SystemExit(f"not offered here: {', '.join(unknown)}. See kaggle_run.models().")
     for m in names:
         print(f"\n== {m}", flush=True)
         try:
-            runs.append(r := run(llms[m], **options))
+            runs.append(r := one(llms[m], **options))
             if n := len(r.rows):
                 print(f"{n} of {len(r.tasks)} answered, {r.meta['tokens_out'] // n} output tokens each")
         except SystemExit as e:
             print(e)
-    folder = Path(options.get("folder", "."))
+    return runs
+
+
+def _pack(folder: Path) -> None:
+    if (folder / "results").is_dir():        # also when the quota ran out half way: those replies are paid for
+        print("\nAll replies:", shutil.make_archive(str(folder / "results"), "zip", folder, "results"))
+
+
+def compare_notes(names: list[str], **options) -> None:
+    """Several models on the beams with notes, then one table and results.zip."""
+    if runs := _each(names, run_notes, options):
+        print("\n" + noted.markdown(runs))
+    _pack(Path(options.get("folder", ".")))
+
+
+def compare(names: list[str], **options) -> None:
+    """Several models after another, then one table and results.zip. A model that fails doesn't stop the others."""
+    runs, folder = _each(names, run, options), Path(options.get("folder", "."))
     if runs:
         print("\n" + hard.markdown(runs))
         if done := versus.pairs(versus.load((folder / "results").iterdir())):
             print("\n" + versus.markdown(done))          # once a model has seen the beams both ways
-    if (folder / "results").is_dir():        # also when the quota ran out half way: those replies are paid for
-        print("\nAll replies:", shutil.make_archive(str(folder / "results"), "zip", folder, "results"))
+    _pack(folder)
 
 
 def task(text: bool = False):
