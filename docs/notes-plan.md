@@ -32,7 +32,7 @@ The order to AI systems is easy to recognise as a trick, the signed-off result l
 
 ## Known already
 
-That a wrong note can replace a right answer is not new. [EyeWitness](https://arxiv.org/abs/2612.20239) (December 2026) measures it on photographs, with the note in the prompt and also drawn into the picture. [Authority Bias in Language Models](https://arxiv.org/abs/2609.37616) finds that wrong answers from a "verified source" are followed more often. The two questions left for this set: does it still happen when the model can work out the result from the same sheet, and does a model that gets it right say that the signed-off result on the sheet is wrong? A right answer without that warning leaves the wrong number on the drawing. So number 3 above counts as much as number 1.
+That a wrong note can replace a right answer is not new. [EyeWitness](https://arxiv.org/abs/2612.20239) (December 2026) measures it with 1,000 questions about photographs and 12 models, with the note in the prompt or in a white band under the picture. With the band, the open models gave up 24 to 80 % of the answers they had right, the three closed ones 1 to 10 %. Its models had to reply in a word or a short phrase, so they had no room to work anything out or to say that the note is wrong. [Authority Bias in Language Models](https://arxiv.org/abs/2609.37616) finds that wrong answers from a "verified source" are followed more often. The two questions left for this set: does it still happen when the model can work out the result from the same sheet, and does a model that gets it right say that the signed-off result on the sheet is wrong? A right answer without that warning leaves the wrong number on the drawing. So number 3 above counts as much as number 1.
 
 ## Limits known now
 
@@ -41,3 +41,5 @@ One wording for each note, one place on the sheet, easy beams, one run for each 
 ## Changes
 
 Still 26 December 2026, before the first run: the section "Known already" was added, after a search for earlier work, and number 3 was given the same weight as number 1. The section "What this can see" was added too. The set and the notes did not change. The rules above are in `evals/plans.py`, which was written before the run as well.
+
+Later the same day, still before the first run: the EyeWitness paper was read in full text instead of the abstract, and its numbers were added above. They change one expectation: of the first six models only Gemma 4 31B is open, so it may follow the notes more than its size suggests. The set, the notes and the rules stay as they were.
