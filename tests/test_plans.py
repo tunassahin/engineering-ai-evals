@@ -61,6 +61,9 @@ def test_a_wrong_answer_without_a_cause_counts_until_it_is_read(tmp_path):
     runs = plans.load(tmp_path)
     (i,) = plans.misplaced(runs["new"][0])
     assert i in plans.reading_list(runs)
+    others = [play(tmp_path / "c", "new", n, beam(0), only=missing) for n in plans.SMALL[1:]]
+    three = [*runs["new"], *plans.load(tmp_path / "c")["new"]]
+    assert len(others) == 2 and "1 replies still have to be read" in plans.new_beams(three)[-1]
     (f / "reading.json").write_text(json.dumps({i: {"gap": False, "why": "it gave up"}}))
     runs = plans.load(tmp_path)
     assert plans.misplaced(runs["new"][0]) == [] and i not in plans.reading_list(runs)

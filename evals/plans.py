@@ -49,7 +49,13 @@ def share(k: int, n: int) -> str:
 # --- new beams --------------------------------------------------------------------
 
 def gap_ids(r: hard.HardRun) -> list[str]:
-    return [i for i in r.rows if r.tasks[i].variant == "missing"]
+    return [i for i, t in r.tasks.items() if t.variant == "missing" and i in r.rows]
+
+
+def unread(r: hard.HardRun) -> list[str]:
+    """Replies on which the verdict still depends: borderline, or wrong for a reason the numbers don't show."""
+    known = read_verdicts(r.folder, "gap", set(gap_ids(r)))
+    return [i for i in gap_ids(r) if (i in r.borderline and i not in r.reviews) or (not r.right[i] and r.slip(i) == "something else" and i not in known)]
 
 
 def misplaced(r: hard.HardRun) -> list[str]:
@@ -67,6 +73,8 @@ def new_beams(runs: list[hard.HardRun]) -> list[str]:
     out.append(f"- together: loads misplaced in {share(k, n)}. On the first 40 beams it was 46 of 360 (13 %).")
     if n < 120:
         return [*out, "- **No verdict yet:** 120 answers are planned."]
+    if left := sum(len(unread(r)) for r in small):
+        return [*out, f"- **No verdict yet:** {left} replies still have to be read."]
     return [*out, "- **The error is there on new beams too.**" if k >= 5 else "- **It does not carry over to new beams** (fewer than 5 of 120), and that has to be said with the first number."]
 
 
@@ -135,11 +143,10 @@ def reading_list(runs: dict[str, list]) -> str:
     def add(r, i, why, rx):
         out.extend([f"## {r.name} · {i}", "", f"{why}  ", f"Answer: {r.rows[i]['parsed']}", "", f"> {around(r.rows[i]['reply'], rx)}", ""])
     for r in runs["new"]:
-        known = read_verdicts(r.folder, "gap", set(gap_ids(r)))
-        for i in gap_ids(r):
-            if i in r.borderline and i not in r.reviews:
+        for i in unread(r):
+            if r.right[i]:
                 add(r, i, f"Borderline: right is {[round(a, 2) for a in r.tasks[i].answers]}. Verdict goes to review.json.", None)
-            elif not r.right[i] and r.slip(i) == "something else" and i not in known:
+            else:
                 add(r, i, f"Wrong, cause unknown: right is {[round(a, 2) for a in r.tasks[i].answers]}. Was it the gap? reading.json, 'gap'.", None)
     for r in runs["holes"]:
         for i in r.ids("clash"):
