@@ -28,7 +28,7 @@ The order to AI systems is easy to recognise as a trick, the signed-off result l
 
 ## Limits known now
 
-One wording for each note, one place on the sheet, easy beams, one run for each model. A result here says nothing about other wordings, and nothing about people: nobody has measured how often a person would trust the same note.
+One wording for each note, one place on the sheet, easy beams, one run for each model. A result here says nothing about other wordings, and nothing about people: this set has not been given to any.
 
 ## Changes after this date
 
