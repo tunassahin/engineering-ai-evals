@@ -78,18 +78,19 @@ adding up, so both count as wrong. Claude read them.
 
 ## Twice more
 
-The same evening the three small models ran the whole set two more times ([`repeats`](repeats)). The third run with the question mark is
-missing for Flash-Lite, the daily quota was used up.
+The same evening the three small models ran the whole set two more times ([`repeats`](repeats)). Flash-Lite's third run with the
+question mark followed on 26 December, because the daily quota was used up.
 
 | Missing dimension, right of 40 | Drawing, runs 1, 2, 3 | With "?" | Loads misplaced because of the gap |
 |---|---:|---:|---:|
-| google/gemini-3.5-flash-lite | 32, 28, 33 | 37, 39 | 25 of 120 → 1 of 80 |
+| google/gemini-3.5-flash-lite | 32, 28, 33 | 37, 39, 38 | 25 of 120 → 1 of 120 |
 | openai/gpt-6-luna | 31, 38, 33 | 37, 37, 39 | 11 of 120 → 0 of 120 |
 | anthropic/claude-haiku-5-5 | 38, 36, 36 | 39, 40, 38 | 10 of 120 → 0 of 120 |
 
-It holds: 46 of 360 without the mark, 1 of 320 with it. The last column is counted from the replies, by the positions they write down.
+It holds: 46 of 360 without the mark, 1 of 360 with it. The last column is counted from the replies, by the positions they write down.
 Flash-Lite fills the gap with the next number in 7 of the 8 beams again in the second run and in 4 in the third. Sometimes it takes the
 number before the gap instead. On `missing-008` it sees the gap by itself and works it out as 4.5 m instead of 4.
+In its last run with the mark it works out the gap in all 40. The two wrong answers, `missing-005` and `missing-034`, are slips in the moment.
 
 | | All 160, runs 1, 2, 3 | Almost symmetrical |
 |---|---:|---:|

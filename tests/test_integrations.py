@@ -103,6 +103,8 @@ def test_kaggle(tasks, text, tmp_path, monkeypatch, capsys):
     assert r.complete and all(r.right.values()) and r.meta["tokens_in"] == 80
     r = hard.HardRun(tmp_path / "results" / f"lab_odd{end}", suite)
     assert sum(r.right.values()) == 6 and {r.slip(i) for i, ok in r.right.items() if not ok} == {"called it symmetrical"}
+    (tmp_path / "results.zip").unlink()                 # a model that stops half way still leaves its replies in the zip
+    kaggle_run.compare(["lab/broken"], text=text, n=N, seed=SEED)
     assert (tmp_path / "results.zip").exists()
     with pytest.raises(SystemExit, match="not offered"):
         kaggle_run.compare(["nobody/nothing"])

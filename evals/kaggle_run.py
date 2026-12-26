@@ -150,6 +150,7 @@ def compare(names: list[str], **options) -> None:
         print("\n" + hard.markdown(runs))
         if done := versus.pairs(versus.load((folder / "results").iterdir())):
             print("\n" + versus.markdown(done))          # once a model has seen the beams both ways
+    if (folder / "results").is_dir():        # also when the quota ran out half way: those replies are paid for
         print("\nAll replies:", shutil.make_archive(str(folder / "results"), "zip", folder, "results"))
 
 

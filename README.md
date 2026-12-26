@@ -103,10 +103,10 @@ The symmetry mistake doesn't need a drawing. Flash-Lite gets 20 of the almost sy
 
 | Right answers of 40, one dimension missing | Drawing, three runs | Same drawing, "?" in the gap | In words |
 |---|---|---|---|
-| google/gemini-3.5-flash-lite | 32, 28, 33 | 37, 39 | 39 |
+| google/gemini-3.5-flash-lite | 32, 28, 33 | 37, 39, 38 | 39 |
 | openai/gpt-6-luna | 31, 38, 33 | 37, 37, 39 | 37 |
 | anthropic/claude-haiku-5-5 | 38, 36, 36 | 39, 40, 38 | 39 |
-| loads misplaced because of the gap | 46 of 360 | 1 of 320 | |
+| loads misplaced because of the gap | 46 of 360 | 1 of 360 | |
 
 The models can read the figure and work out the missing length. They don't notice that a number is missing. Details in the [notes](results/NOTES-kaggle.md).
 

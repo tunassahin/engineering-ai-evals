@@ -232,6 +232,13 @@ def test_the_repeats():
         assert f"| {r.name} | {row(plain, 'all')} | {row(plain, 'almost')} |" in notes
 
 
+@pytest.mark.parametrize("folder", sorted(p.parent.name for p in (RUN.parent / "missing-only").glob("*-hard/raw.jsonl")))
+def test_the_runs_on_the_missing_dimension_only(folder):
+    r = hard.HardRun(RUN.parent / "missing-only" / folder)
+    assert {r.tasks[i].variant for i in r.rows} == {"missing"} and r.borderline == set(r.reviews)
+    assert all(x["parsed"] and not x["truncated"] for x in r.rows.values())
+
+
 def test_half_a_symmetry_is_recognised():
     """R_B from the figure and R_A = R_B on top: the two reactions no longer add up to the load."""
     for t in by("almost"):
