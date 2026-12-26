@@ -14,6 +14,7 @@ In a notebook from https://www.kaggle.com/benchmarks/tasks/new, with the interne
     kaggle_run.compare(["<model>"], cap=16000)            # at most so many tokens a reply
     kaggle_run.compare_notes(["<model>"], limit=4)        # beams with a wrong result written on the sheet (evals.notes)
     kaggle_run.compare_holes(["<model>"], limit=4)        # a plate with a row of holes and a missing number (evals.holes)
+    kaggle_run.compare_paper(["<model>"], limit=6)        # the same kind of plate on a clean, scanned and photographed sheet (evals.paper)
 
 Every reply is kept in the format of `run_model`, so `evals.hard report` scores a
 run from here like any other. The folder `results` ends up in the notebook's
@@ -34,7 +35,7 @@ import time
 from pathlib import Path
 
 from . import compare as versus
-from . import hard, holes, run_model
+from . import hard, holes, paper, run_model
 from . import notes as noted
 
 
@@ -83,7 +84,7 @@ def ask_with(llm, retries: int = 4, wait: float = 10, patience: float = 480, cap
 
     def once(prompt: str, png: bytes | None) -> run_model.Reply:
         with chats.new("beam") as chat:
-            figure = {"image": images.from_base64(base64.b64encode(png), "png")} if png else {}
+            figure = {"image": images.from_base64(base64.b64encode(png), run_model.picture_type(png))} if png else {}
             text = llm.prompt(prompt, temperature=None, **figure, **limit)      # None: the model's own setting
             u = chat.usage
         out = u.output_tokens or 0
@@ -161,6 +162,19 @@ def run_holes(llm, *, n: int = 40, seed: int = 2031, limit: int | None = None, w
     return holes.HoleRun(out, suite)
 
 
+def run_paper(llm, *, n: int = 40, seed: int = 2032, limit: int | None = None, workers: int = 4,
+              folder: str | Path = ".", cap: int | None = None) -> paper.PaperRun:
+    """One model on the sheets in three looks, or on up to `limit` more of them. Goes on where it stopped."""
+    folder = Path(folder)
+    suite = folder / paper.SUITE
+    if not (suite / "key.json").exists():
+        paper.write_suite(n, seed, suite)
+    out = folder / "results" / f"{llm.name.replace('/', '_')}-paper"
+    run_model.run(suite, out, ask_with(llm, **({"cap": cap} if cap else {})), limit=limit, workers=workers, max_tokens=cap,
+                  meta={"provider": "kaggle", "model": llm.name}, fmt=holes.FORMAT, parse=holes.parse)
+    return paper.PaperRun(out, suite)
+
+
 def _each(names: list[str], one, options: dict) -> list:
     """`one(llm, **options)` for every model. A model that fails doesn't stop the others."""
     llms, runs = _bench().llms, []
@@ -193,6 +207,13 @@ def compare_holes(names: list[str], **options) -> None:
     """Several models on the plates with holes, then one table and results.zip."""
     if runs := _each(names, run_holes, options):
         print("\n" + holes.markdown(runs))
+    _pack(Path(options.get("folder", ".")))
+
+
+def compare_paper(names: list[str], **options) -> None:
+    """Several models on the sheets in three looks, then one table and results.zip."""
+    if runs := _each(names, run_paper, options):
+        print("\n" + paper.markdown(runs))
     _pack(Path(options.get("folder", ".")))
 
 

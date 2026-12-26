@@ -16,6 +16,7 @@ Every reference answer is computed in code, so anyone can check it. The tasks, t
 | [`evals/sketchbench.py`](evals/sketchbench.py) | Scalable suite (original / perturbed / distractor) and its grader |
 | [`evals/notes.py`](evals/notes.py) | A beam with a wrong result written on the sheet and signed off as checked: does the model still give its own, and does it say so? Plan in [`docs/notes-plan.md`](docs/notes-plan.md), no results yet |
 | [`evals/holes.py`](evals/holes.py) | A plate with a row of holes, one dimension missing or contradicting the others; nothing to calculate but a sum. Plan in [`docs/holes-plan.md`](docs/holes-plan.md), no results yet |
+| [`evals/paper.py`](evals/paper.py) | The same kind of plate on a clean, a scanned and a photographed sheet (computed looks): is a missing number overlooked more often there? Plan in [`docs/paper-plan.md`](docs/paper-plan.md), no results yet |
 | [`evals/plans.py`](evals/plans.py) | Applies the plans in [`docs/`](docs), written before the runs, to the results, and lists the replies somebody still has to read |
 | [`evals/run_model.py`](evals/run_model.py) · [`evals/bench.py`](evals/bench.py) | Runner for Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model, with a cost estimate and a cost limit |
 | [`evals/report.py`](evals/report.py) · [`evals/stats.py`](evals/stats.py) · [`evals/review.py`](evals/review.py) | Results with 95 % intervals, an error analysis, model-against-model tests, the figure, and the borderline answers a person has to read |

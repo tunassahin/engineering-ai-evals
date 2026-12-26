@@ -56,6 +56,11 @@ def parse_answer(reply: str) -> list[float] | None:
     return [float(x) for x in found.groups()] if found else None
 
 
+def picture_type(data: bytes) -> str:
+    """What the first bytes say. A picture sent under the wrong name is refused."""
+    return "jpeg" if data[:3] == b"\xff\xd8\xff" else "png"
+
+
 # --- providers -------------------------------------------------------------------
 
 @dataclasses.dataclass
@@ -68,7 +73,7 @@ class Reply:
     tokens_out: int = 0          # thinking included: it is billed as output
 
 
-Ask = Callable[[str, "bytes | None"], "Reply | str"]   # (prompt, png bytes or None for a task in words) -> reply
+Ask = Callable[[str, "bytes | None"], "Reply | str"]   # (prompt, PNG or JPEG bytes, None for a task in words) -> reply
 
 
 def _post(url: str, headers: dict, body: dict, timeout: float = 600) -> dict:
@@ -105,7 +110,7 @@ def anthropic(model: str, max_tokens: int) -> Ask:
     base = base_url("anthropic")
 
     def ask(prompt: str, png: bytes | None) -> Reply:
-        figure = [{"type": "image", "source": {"type": "base64", "media_type": "image/png",
+        figure = [{"type": "image", "source": {"type": "base64", "media_type": f"image/{picture_type(png)}",
                                                "data": base64.b64encode(png).decode()}}] if png else []
         body = {"model": model, "max_tokens": max_tokens, "messages": [{
             "role": "user", "content": [*figure, {"type": "text", "text": prompt}]}]}
@@ -126,7 +131,7 @@ def _chat(provider: str, key_name: str) -> Callable[[str, int], Ask]:
 
         def ask(prompt: str, png: bytes | None) -> Reply:
             figure = [{"type": "image_url", "image_url": {
-                "url": "data:image/png;base64," + base64.b64encode(png).decode()}}] if png else []
+                "url": f"data:image/{picture_type(png)};base64," + base64.b64encode(png).decode()}}] if png else []
             body = {"model": model, "max_completion_tokens": max_tokens, "messages": [{
                 "role": "user", "content": [{"type": "text", "text": prompt}, *figure]}]}
             r = _post(f"{base}/chat/completions", {"authorization": f"Bearer {key}"}, body)

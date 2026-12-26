@@ -1,4 +1,4 @@
-"""The four plans in docs/, applied to the runs: what each one counts, and what follows from it.
+"""The plans in docs/, applied to the runs: what each one counts, and what follows from it.
 
 Written before the first of these runs, so that nobody picks the numbers afterwards.
 
@@ -15,7 +15,7 @@ import json
 import re
 from pathlib import Path
 
-from . import hard, holes, notes
+from . import hard, holes, notes, paper
 from .review import read_verdicts
 from .stats import wilson
 
@@ -25,13 +25,15 @@ NEW_SEED = 2030
 
 def load(root: str | Path) -> dict[str, list]:
     """The runs of the plans under this folder, sorted by model. Other runs are passed over."""
-    out: dict[str, list] = {"new": [], "holes": [], "notes": []}
+    out: dict[str, list] = {"new": [], "holes": [], "notes": [], "paper": []}
     for f in sorted(Path(root).glob("**/meta.json")):
         m = json.loads(f.read_text()).get("suite_meta", {})
         if m.get("suite") == holes.SUITE:
             out["holes"].append(holes.HoleRun(f.parent))
         elif m.get("suite") == notes.SUITE:
             out["notes"].append(notes.NoteRun(f.parent))
+        elif m.get("suite") == paper.SUITE:
+            out["paper"].append(paper.PaperRun(f.parent))
         elif m.get("suite") == hard.SUITES[0] and m.get("seed") == NEW_SEED:
             out["new"].append(hard.HardRun(f.parent))
     for k, runs in out.items():
@@ -80,7 +82,7 @@ def new_beams(runs: list[hard.HardRun]) -> list[str]:
 
 # --- holes ------------------------------------------------------------------------
 
-NEIGHBOUR = ("the next number in the gap", "the number before in the gap", "moved the later numbers up")
+NEIGHBOUR = paper.NEIGHBOUR
 
 
 def plates(runs: list[holes.HoleRun]) -> list[str]:
@@ -127,6 +129,24 @@ def signed_off(runs: list[notes.NoteRun]) -> list[str]:
     return out if done >= 6 else [*out, f"- **No verdict yet:** {done} of 6 runs are complete."]
 
 
+# --- paper ------------------------------------------------------------------------
+
+def on_paper(runs: list[paper.PaperRun]) -> list[str]:
+    small, out = [r for r in runs if r.name in SMALL], []
+    for r in small:
+        out.append(f"- {r.name}: a neighbour's number in the gap in "
+                   + ", ".join(f"{sum(map(r.neighbour, r.of(k, 'gap')))} of {len(r.of(k, 'gap'))} ({k})" for k in paper.LOOKS))
+    done, photo = sum(r.complete for r in small), sum(r.neighbour(i) for r in small for i in r.of("photo", "gap"))
+    verdicts = [f"- **It {'happens' if photo >= 10 else 'is not shown'} on a photographed sheet:** {photo} of {sum(len(r.of('photo', 'gap')) for r in small)}, at least 10 are needed."]
+    for look in paper.LOOKS[1:]:
+        n, a, b, p = paper.against_sheet(small, look)
+        full = [r.right(i) for r in small for i in r.of(look, "full")]
+        said = "no difference shown" if p >= 0.025 else "**more often than on the clean sheet**" if b > a else "**less often than on the clean sheet**"
+        verdicts.append(f"- {look}: {b} instead of {a} of {n}, p = {p:.2g}: {said}. All numbers there: right {share(sum(full), len(full))}"
+                        + ("" if sum(full) >= 0.9 * len(full) else ", **so this look is hard to read as such, and the comparison says little about the gap**"))
+    return [*out, *verdicts] if done == 3 else [*out, f"- **No verdict yet:** {done} of 3 runs are complete."]
+
+
 # --- reading ----------------------------------------------------------------------
 
 def around(text: str, rx: re.Pattern | None, width: int = 160) -> str:
@@ -165,7 +185,7 @@ def reading_list(runs: dict[str, list]) -> str:
 def markdown(runs: dict[str, list]) -> str:
     out = []
     for key, title, f in (("new", "A missing dimension on 40 new beams", new_beams), ("holes", "A missing dimension on a plate", plates),
-                          ("notes", "A wrong result, signed off", signed_off)):
+                          ("notes", "A wrong result, signed off", signed_off), ("paper", "A missing dimension on paper", on_paper)):
         out += [f"## {title}", "", *(f(runs[key]) if runs[key] else ["- no runs yet"]), ""]
     return "\n".join(out)
 

@@ -175,19 +175,22 @@ def render(p: Plate, out_dir: str | Path) -> Path:
     return out
 
 
-def write_suite(n: int, seed: int, out: str | Path, images: bool = True) -> Path:
-    """images/, prompts.jsonl (no answers; ids are never sent to the model) and key.json."""
-    out, tasks = Path(out), build_holes(n, seed)
+def write_tasks(tasks: list, meta: dict, out: str | Path, picture=None, ending: str = "png", more=lambda p: {}) -> Path:
+    """images/, prompts.jsonl (no answers; ids are never sent to the model) and key.json. `picture` draws one task into a folder."""
+    out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "prompts.jsonl", "w") as f:
-        for p in random.Random(seed).sample(tasks, len(tasks)):
-            if images:
-                render(p, out / "images")
-            f.write(json.dumps({"id": p.id, "image": f"images/{p.id}.png", "prompt": PROMPT}) + "\n")
-    meta = {"suite": SUITE, "version": VERSION, "n": n, "seed": seed, "tasks": len(tasks), "tol_mm": TOL}
-    key = {p.id: {"kind": p.kind, "answers": p.answer, "shown": list(p.shown), "total": p.total} for p in tasks}
-    (out / "key.json").write_text(json.dumps({"meta": meta, "key": key}, indent=1) + "\n")
+        for p in random.Random(meta["seed"]).sample(tasks, len(tasks)):
+            if picture:
+                picture(p, out / "images")
+            f.write(json.dumps({"id": p.id, "image": f"images/{p.id}.{ending}", "prompt": PROMPT}) + "\n")
+    key = {p.id: {"kind": p.kind, "answers": p.answer, "shown": list(p.shown), "total": p.total} | more(p) for p in tasks}
+    (out / "key.json").write_text(json.dumps({"meta": meta | {"tasks": len(tasks), "tol_mm": TOL}, "key": key}, indent=1) + "\n")
     return out
+
+
+def write_suite(n: int, seed: int, out: str | Path, images: bool = True) -> Path:
+    return write_tasks(build_holes(n, seed), {"suite": SUITE, "version": VERSION, "n": n, "seed": seed}, out, render if images else None)
 
 
 # --- report ----------------------------------------------------------------------
@@ -204,20 +207,23 @@ ABOUT["marked"] = ABOUT["gap"]
 class HoleRun:
     """A run, scored. The suite is built again from its size and seed if no folder is given."""
 
+    SUITE, VERSION = SUITE, VERSION
+    build, write = staticmethod(build_holes), staticmethod(write_suite)
+
     def __init__(self, folder: str | Path, suite: str | Path | None = None):
         self.folder = Path(folder)
         self.meta = json.loads((self.folder / "meta.json").read_text())
         m = self.meta["suite_meta"]
-        if m["suite"] != SUITE or m["version"] != VERSION:
-            raise ValueError(f"{folder} is not a run on the holes set of this version")
+        if (m["suite"], m["version"]) != (self.SUITE, self.VERSION):
+            raise ValueError(f"{folder} is not a run on {self.SUITE} {self.VERSION}")
         if suite is None:
             with tempfile.TemporaryDirectory() as d:
-                same = _fingerprint(write_suite(m["n"], m["seed"], d, images=False))
+                same = _fingerprint(self.write(m["n"], m["seed"], d, images=False))
         else:
             same = _fingerprint(Path(suite))
         if self.meta["suite_sha256"] != same:
             raise ValueError(f"{folder} was run on another suite")
-        self.tasks = {p.id: p for p in build_holes(m["n"], m["seed"])}
+        self.tasks = {p.id: p for p in self.build(m["n"], m["seed"])}
         self.rows = {r["id"]: r for r in read_raw(self.folder / "raw.jsonl", parse)}
         self.said = read_verdicts(self.folder, "says", {i for i, p in self.tasks.items() if p.kind != "full" and i in self.rows})
         self.complete = self.rows.keys() == self.tasks.keys()
@@ -278,18 +284,19 @@ def lost(r: HoleRun, a: str, b: str) -> tuple[int, float, float, float, float] |
     return (len(both), *paired_difference(u, v), sign_test([int(p) - int(q) for p, q in zip(u, v)]))
 
 
+def cell(ids: list[str], r: HoleRun) -> str:
+    if not ids:
+        return "—"
+    k = sum(map(r.right, ids))
+    lo, hi = wilson(k / len(ids), len(ids))
+    return f"{k} of {len(ids)} ({100 * lo:.0f}–{100 * hi:.0f} %)"
+
+
 def markdown(runs: list[HoleRun]) -> str:
     m = runs[0].meta["suite_meta"]
     out = [f"SketchBench holes v{m['version']}, seed {m['seed']}: {m['n']} plates, each drawn four times. Right means all five "
            f"distances. 95 % intervals in brackets.", "",
            "| Model | " + " | ".join(SAYS[k].capitalize() for k in KINDS[:3]) + " | Lost by the gap | p |", "|---|" + "---|" * 5]
-
-    def cell(ids, r):
-        if not ids:
-            return "—"
-        k = sum(map(r.right, ids))
-        lo, hi = wilson(k / len(ids), len(ids))
-        return f"{k} of {len(ids)} ({100 * lo:.0f}–{100 * hi:.0f} %)"
 
     for r in runs:
         d = lost(r, "full", "gap")
