@@ -33,7 +33,8 @@ SUITE, VERSION = "sketchbench-paper", "0.1"
 W, H, DPI = 1754, 1240, 150                     # A4 on its side
 OUT = {"sheet": (W, H), "scan": (W, H), "photo": (1840, 1380)}
 QUALITY = {"sheet": 95, "scan": 60, "photo": 75}
-NEIGHBOUR = ("the next number in the gap", "the number before in the gap", "moved the later numbers up")
+NEIGHBOUR = ("the next number in the gap", "the number before in the gap", "moved the later numbers up",
+             "a neighbour's number in the gap and another step wrong")
 UNREADABLE = re.compile(r"illegib|unreadab|\bfaded\b|\bsmudg|\bblurr|(?:can't|cannot|hard to|not) (?:be )?(?:read|make out)\b|not (?:legible|readable)", re.I)
 
 

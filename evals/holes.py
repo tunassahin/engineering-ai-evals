@@ -255,6 +255,9 @@ class HoleRun:
                 return "moved the later numbers up"
         rest = [b - a for j, (a, b) in enumerate(zip([0, *got], got)) if j != p.at]
         if any(abs(r - s) > TOL for r, s in zip(rest, (s for j, s in enumerate(p.steps[:HOLES]) if j != p.at))):
+            near = [p.steps[j] for j in (p.at - 1, p.at + 1) if j >= 0]
+            if p.kind != "clash" and any(abs(u - s) <= TOL for s in near):
+                return "a neighbour's number in the gap and another step wrong"
             return "something else"
         if p.kind == "clash":
             return "took the wrong number" if abs(u - p.wrong) <= TOL else "something else"
