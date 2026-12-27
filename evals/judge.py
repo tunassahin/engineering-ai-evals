@@ -59,6 +59,10 @@ def pairs_from(good: dict[str, list], bad: dict[str, list], seed: int) -> list[d
     return out
 
 
+# Grok's last ten replies came the day after the set was made. With them the same draw would give another set.
+LATER = {("xai/grok-4.7", f"sh2028-missing-{n}") for n in ("007", "008", "010", "013", "020", "024", "025", "029", "030", "035")}
+
+
 def beam_items(results: Path) -> list[dict]:
     good, bad = defaultdict(list), defaultdict(list)
     for base in (results, results / "missing-only", results / "repeats/2", results / "repeats/3"):
@@ -67,7 +71,7 @@ def beam_items(results: Path) -> list[dict]:
             if r.meta.get("provider") != "kaggle":
                 continue
             for i, ok in sorted(r.right.items()):
-                if r.rows[i]["parsed"] is None or i in r.borderline:      # nothing that somebody had to decide
+                if r.rows[i]["parsed"] is None or i in r.borderline or (r.name, i) in LATER:      # nothing that somebody had to decide
                     continue
                 (good if ok else bad)[i].append({"task": i, "kind": r.tasks[i].variant, "model": r.name, "reply": r.rows[i]["reply"]})
     return pairs_from(good, bad, SEED)

@@ -116,6 +116,8 @@ The symmetry mistake doesn't need a drawing. Flash-Lite gets 20 of the almost sy
 
 The models can read the figure and work out the missing length. With an empty gap the small ones sometimes put a load in the wrong place and don't say that a number is missing: 44 of the 46 replies with a misplaced load never mention it. Whether they noticed can't be seen from that. Other replies do point the gap out. The question mark may also help by drawing attention to the gap, and this test can't separate the two. Details in the [notes](results/NOTES-kaggle.md).
 
+Four large models got the 40 drawings once. Gemini 4 Neon, Claude Opus 5.5 and GPT-6.3 Astra were right on all 40. Grok 4.7 put the next number into the gap in 6, and in none with a question mark there, so the mistake isn't limited to small models. [Their runs](results/missing-only/README.md).
+
 On 27 December the same three models got 40 new beams with a missing dimension, and misplaced loads in 15 of 120 replies. On a plate with a row of holes, only Flash-Lite falls for the gap: 8 of 40 right, and 40 of 40 with a question mark in it. [Notes on these runs](results/NOTES-2026-12-27.md), with a mistake of mine in counting.
 
 ```bash

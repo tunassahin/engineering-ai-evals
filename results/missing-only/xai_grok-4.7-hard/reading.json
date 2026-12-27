@@ -1,0 +1,3 @@
+{
+ "sh2028-missing-008": {"gap": true, "why": "Lists the steps as 1.5, 2.25, 2.25, 0.5 and 0.75 m, so the next number stands in the gap, and takes their sum of 7.25 m as the span although the drawing says 9 m."}
+}
