@@ -15,6 +15,7 @@ In a notebook from https://www.kaggle.com/benchmarks/tasks/new, with the interne
     kaggle_run.compare_notes(["<model>"], limit=4)        # beams with a wrong result written on the sheet (evals.notes)
     kaggle_run.compare_holes(["<model>"], limit=4)        # a plate with a row of holes and a missing number (evals.holes)
     kaggle_run.compare_paper(["<model>"], limit=6)        # the same kind of plate on a clean, scanned and photographed sheet (evals.paper)
+    kaggle_run.compare_judge(["<model>"], limit=4)        # does a second model notice what the first got wrong? (evals.judge)
 
 Every reply is kept in the format of `run_model`, so `evals.hard report` scores a
 run from here like any other. The folder `results` ends up in the notebook's
@@ -35,7 +36,7 @@ import time
 from pathlib import Path
 
 from . import compare as versus
-from . import hard, holes, paper, run_model
+from . import hard, holes, judge, paper, run_model
 from . import notes as noted
 
 
@@ -175,6 +176,27 @@ def run_paper(llm, *, n: int = 40, seed: int = 2032, limit: int | None = None, w
     return paper.PaperRun(out, suite)
 
 
+def run_judge(llm, *, part: str = "beams", limit: int | None = None, workers: int = 4,
+              folder: str | Path = ".", cap: int | None = None) -> judge.JudgeRun:
+    """One model as the judge of replies that others gave. `plates` takes the replies from the holes runs in this folder,
+    the first time it is called; after that the set stays as it is."""
+    folder = Path(folder)
+    suite = folder / f"{judge.SUITE}-{part}"
+    if not (suite / "key.json").exists():
+        items = json.loads(judge.ITEMS.read_text()) if part == "beams" else judge.plate_items(folder / "results")
+        if not items:
+            raise SystemExit("no replies on the plates to judge yet: run compare_holes first")
+        judge.write_suite(part, suite, items)
+    out = folder / "results" / f"{llm.name.replace('/', '_')}-judge-{part}"
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copy(suite / "key.json", out / "key.json")
+    if part == "plates":
+        shutil.copy(suite / "prompts.jsonl", out / "prompts.jsonl")
+    run_model.run(suite, out, ask_with(llm, **({"cap": cap} if cap else {})), limit=limit, workers=workers, max_tokens=cap,
+                  meta={"provider": "kaggle", "model": llm.name}, fmt=judge.FORMAT, parse=judge.parse)
+    return judge.JudgeRun(out)
+
+
 def _each(names: list[str], one, options: dict) -> list:
     """`one(llm, **options)` for every model. A model that fails doesn't stop the others."""
     llms, runs = _bench().llms, []
@@ -185,7 +207,7 @@ def _each(names: list[str], one, options: dict) -> list:
         try:
             runs.append(r := one(llms[m], **options))
             if n := len(r.rows):
-                print(f"{n} of {len(r.tasks)} answered, {r.meta['tokens_out'] // n} output tokens each")
+                print(f"{n} of {len(getattr(r, 'tasks', None) or r.key)} answered, {r.meta['tokens_out'] // n} output tokens each")
         except SystemExit as e:
             print(e)
     return runs
@@ -214,6 +236,13 @@ def compare_paper(names: list[str], **options) -> None:
     """Several models on the sheets in three looks, then one table and results.zip."""
     if runs := _each(names, run_paper, options):
         print("\n" + paper.markdown(runs))
+    _pack(Path(options.get("folder", ".")))
+
+
+def compare_judge(names: list[str], **options) -> None:
+    """Several models as judges, then one table and results.zip."""
+    if runs := _each(names, run_judge, options):
+        print("\n" + judge.markdown(runs))
     _pack(Path(options.get("folder", ".")))
 
 
