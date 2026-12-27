@@ -7,7 +7,6 @@ The answer format, the parser and the tolerance are ported from https://github.c
 (MIT). Dataset: https://huggingface.co/datasets/tunassahin/sketchbench
 """
 
-import math
 import re
 from typing import List, Optional
 
@@ -19,8 +18,8 @@ FORMAT = "\n\nShow your working briefly, then end with one final line of the for
 _NUM = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 _MORE = r"\s*(?:…|\.{3})?"  # "25.333…" is a number that goes on
 _ANSWER = re.compile(
-    rf"ANSWER\s*:\s*\**\s*({_NUM}){_MORE}\s*(?:kN)?\s*[,;]\s*({_NUM}){_MORE}\s*(?:kN\s*[*·⋅.-]?\s*m)?[\s.*$]*$",
-    re.IGNORECASE | re.MULTILINE,
+    rf"ANSWER\s*:\s*\**\s*({_NUM}){_MORE}\s*(?:kN)?\s*[,;]\s*({_NUM}){_MORE}\s*(?:kN\s*[*·⋅.-]?\s*m)?[\s.*$`]*\Z",
+    re.IGNORECASE,
 )
 
 
@@ -54,7 +53,7 @@ def sketchbench_doc_to_target(doc: dict) -> str:
 
 
 def parse_answer(reply: str) -> Optional[List[float]]:
-    """The two numbers on the last ANSWER line, or None if the line is missing or says anything else."""
+    """The two numbers on the last ANSWER line, or None if the line is missing, says anything else or isn't the end of the reply."""
     text = reply.replace("\u2212", "-")
     starts = [m.start() for m in re.finditer(r"ANSWER\s*:", text, re.IGNORECASE)]
     found = _ANSWER.match(text, starts[-1]) if starts else None
@@ -65,7 +64,7 @@ def sketchbench_process_results(doc: dict, results: list) -> dict:
     """1 if both numbers are right, else 0, and the same again under the item's kind."""
     got = parse_answer(results[0] if results else "")
     want = (doc["reaction_b_kn"], doc["max_moment_knm"])
-    right = float(got is not None and all(math.isclose(g, w, rel_tol=REL_TOL, abs_tol=1e-9) for g, w in zip(got, want)))
+    right = float(got is not None and all(abs(g - w) <= REL_TOL * abs(w) + 1e-9 for g, w in zip(got, want)))
     out = {"accuracy": right, "answered": float(got is not None)}
     if doc["kind"] in KINDS:
         out[f"accuracy_{doc['kind']}"] = right

@@ -8,6 +8,7 @@ tolerance, and a rubric for grading the reasoning, not just the number.
 The tolerances were checked with go-no-go (tunasahin.com/projects/go-no-go), which found
 that the shaft task accepted the wrong failure theory and the vessel task refused the
 ASME formula. Both were changed on 24 December 2026; no model had been run on them.
+The vessel task says which stress to use since 27 December 2026: von Mises gives a thinner wall.
 """
 
 from __future__ import annotations
@@ -108,7 +109,7 @@ TASKS: tuple[Task, ...] = (
         prompt=(
             "A thin-walled cylindrical air receiver of 800 mm internal diameter operates "
             "at 2.0 MPa gauge. The steel yields at 250 MPa and a safety factor of 3 on "
-            "yield is required. Ignoring corrosion allowance and weld efficiency, what "
+            "yield is required, applied to the hoop stress alone. Ignoring corrosion allowance and weld efficiency, what "
             "is the minimum wall thickness in mm?"
         ),
         answer=_vessel_thickness(), unit="mm",

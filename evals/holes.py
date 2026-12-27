@@ -42,11 +42,11 @@ PROMPT = ("The drawing shows a plate with a row of five holes. Using only the di
 FORMAT = ("\n\nShow your working briefly, then end with one final line of the form\n"
           "ANSWER: <hole 1>, <hole 2>, <hole 3>, <hole 4>, <hole 5>")
 _NUM = r"[-+]?\d+(?:\.\d*)?"
-_LINE = re.compile(rf"ANSWER\s*:\s*\**\s*({_NUM})(?:\s*mm)?" + rf"\s*[,;]\s*({_NUM})(?:\s*mm)?" * (HOLES - 1) + r"[\s.*$]*$", re.I | re.M)
+_LINE = re.compile(rf"ANSWER\s*:\s*\**\s*({_NUM})(?:\s*mm)?" + rf"\s*[,;]\s*({_NUM})(?:\s*mm)?" * (HOLES - 1) + r"[\s.*$`]*\Z", re.I)
 
 
 def parse(reply: str) -> list[float] | None:
-    """The five numbers on the last ANSWER line, or None if it says anything else."""
+    """The five numbers on the last ANSWER line, or None if it says anything else or isn't the end of the reply."""
     text = reply.replace("\u2212", "-")
     at = [m.start() for m in re.finditer(r"ANSWER\s*:", text, re.I)]
     found = _LINE.match(text, at[-1]) if at else None

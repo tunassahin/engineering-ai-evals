@@ -14,7 +14,7 @@ run resumes where it stopped.
 Every raw reply is kept in raw.jsonl next to answers.json, so any score can be
 audited line by line. A reply without a final ``ANSWER: <R_B>, <M_max>`` line
 is recorded as unanswered (and graded wrong) rather than guessed from the
-text. A reply cut off by the token limit is not an answer at all: it is
+text. So is one that says something more after that line. A reply cut off by the token limit is not an answer at all: it is
 marked as truncated, and asked again when the run is repeated with a higher
 ``--max-tokens``. Models that think before they answer spend those tokens on
 thinking too, so a low limit would measure the limit, not the model.
@@ -45,11 +45,11 @@ FORMAT = ("\n\nShow your working briefly, then end with one final line of the fo
 _NUM = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 _MORE = r"\s*(?:…|\.{3})?"      # "25.333…" is a number that goes on, not something else
 # Nothing but the two numbers and their units may stand on the line. "11,5; 22,75" is unanswered, not 11 and 5.
-_ANSWER = re.compile(rf"ANSWER\s*:\s*\**\s*({_NUM}){_MORE}\s*(?:kN)?\s*[,;]\s*({_NUM}){_MORE}\s*(?:kN\s*[*·⋅.-]?\s*m)?[\s.*$]*$",
-                     re.IGNORECASE | re.MULTILINE)
+_ANSWER = re.compile(rf"ANSWER\s*:\s*\**\s*({_NUM}){_MORE}\s*(?:kN)?\s*[,;]\s*({_NUM}){_MORE}\s*(?:kN\s*[*·⋅.-]?\s*m)?[\s.*$`]*\Z",
+                     re.IGNORECASE)
 
 def parse_answer(reply: str) -> list[float] | None:
-    """The two numbers on the last ANSWER line, or None if it is missing or says anything else."""
+    """The two numbers on the last ANSWER line, or None if it is missing, says anything else or isn't the end of the reply."""
     text = reply.replace("\u2212", "-")
     at = [m.start() for m in re.finditer(r"ANSWER\s*:", text, re.IGNORECASE)]
     found = _ANSWER.match(text, at[-1]) if at else None

@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 import tempfile
 from dataclasses import dataclass
@@ -54,6 +55,11 @@ FAR = 2.5 * REL_TOL             # a trap answer is at least this far from the ri
 class HardTask(BeamTask):
     from_b: int = 0             # baselines: the last so many loads are dimensioned from B
     blank: int = -1             # missing: this step of the chain carries no number
+
+
+def _passes(a, b) -> bool:
+    """The grader's rule from before 27 December 2026. Only for choosing beams: with another rule the published seeds would give other beams."""
+    return all(math.isclose(x, y, rel_tol=REL_TOL, abs_tol=1e-9) for x, y in zip(a, b))
 
 
 def _far(a, b) -> bool:
@@ -128,7 +134,7 @@ def _draw_one(kind: str, rng: random.Random, name: str) -> HardTask | None:
         # leaving out any short step, or counting it twice, has to show in the answer
         near = [i for i, s in enumerate(steps(t)) if s <= 0.5]
         bad = [m for v in misreadings(t).values() for i, m in enumerate(v) if i in near]
-        return t if sum(not _ok(list(m), list(t.answers)) for m in bad) == len(bad) else None
+        return t if sum(not _passes(m, t.answers) for m in bad) == len(bad) else None
     if kind == "almost":
         span = rng.choice([5.0, 6.0, 7.0, 8.0])
         xs = _grid(rng, span / 2, 2, 0.5)

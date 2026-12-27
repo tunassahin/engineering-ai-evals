@@ -92,6 +92,8 @@ def test_report_table(tmp_path):
     ("ANSWER: 25.333…, 26", [25.333, 26.0]),             # a real reply, first counted as no answer
     ("ANSWER: 25.333... kN, 26.0… kN·m", [25.333, 26.0]),
     ("ANSWER: 25, …", None),
+    ("ANSWER: 6, 12\nActually, my final answer is 8, 15.", None),   # it changed its mind
+    ("```\nANSWER: 6, 12\n```\n", [6.0, 12.0]),
 ])
 def test_parse_answer(reply, expected):
     assert run_model.parse_answer(reply) == expected
@@ -162,3 +164,9 @@ def test_dropped_connections_are_retried(monkeypatch):
     monkeypatch.setattr(run_model.time, "sleep", lambda s: None)
     assert run_model._post("https://example.invalid", {}, {}) == {"ok": 1}
     assert len(tries) == 3
+
+
+def test_tolerance_is_the_same_above_and_below():
+    assert sketchbench._ok([102.0, 98.0], [100, 100]) and sketchbench._ok([-98.0], [-100])
+    assert not sketchbench._ok([102.03], [100]) and not sketchbench._ok([97.97], [100])
+    assert not sketchbench._ok([float("nan")], [100]) and not sketchbench._ok([float("inf")], [100])

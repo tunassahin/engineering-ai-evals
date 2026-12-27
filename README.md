@@ -57,7 +57,7 @@ python -m evals.report sketchbench-dev results/*/ --write                       
 - Deterministic in (n, seed). The public dev set is seed 2027; anyone can regenerate the same beams and answers (the pixels depend on the matplotlib version). A held-out set uses a seed that is never published, so its images and answers exist only where they are generated. No beam appears twice in a set.
 - No hidden hints. The model gets the image and the prompt, nothing else; ids, variants and answers are never sent. Tasks come in shuffled order. All variants share one frame size.
 - Your key stays with you. `run_model.py` reads `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` (or any OpenAI-compatible endpoint via `OPENAI_BASE_URL`) and calls the provider directly. It saves after every task, resumes after interruptions, and keeps every raw reply in `raw.jsonl` so each score can be audited.
-- Strict answers. The model must end with `ANSWER: <R_B>, <M_max>`; anything else counts as unanswered, never guessed from the text. Tolerance ±2 %, and accepted answers more than 0.5 % off are read by hand.
+- Strict answers. The model must end with `ANSWER: <R_B>, <M_max>`; anything else, or anything after that line, counts as unanswered, never guessed from the text. Tolerance ±2 %, and accepted answers more than 0.5 % off are read by hand.
 - A cut-off reply is not a wrong answer. Current models think before they answer, and that counts against the token limit. Replies stopped by the limit are marked, asked again with a higher `--max-tokens`, and block publishing until then.
 - Intervals that respect the design. The three variants of a beam are related, so 300 answers are not 300 independent ones. Accuracies get Wilson intervals over beams, gaps Newcombe's interval for paired proportions, models are compared beam by beam with an exact sign test. In simulated benchmarks with known truth the 95 % intervals contain it at least 93 % of the time.
 
@@ -91,7 +91,7 @@ In its first run, Flash-Lite read most of these drawings and then made something
 
 The report recognises known mistakes (called it symmetrical, right reaction at B and then A = B, left out a step, put the next number into the gap) by the wrong numbers they give.
 
-**The same beams in words.** With `--text` the model gets the same loads and the same dimensions in a list, and no drawing. A beam that it solves in words and not from the drawing is a reading problem. One that it gets wrong both ways isn't. 
+**The same beams in words.** With `--text` the model gets the same loads and the same dimensions in a list, and no drawing. A beam that it gets wrong both ways is not just a reading problem. One that it solves in words and not from the drawing may be one, or chance: for the three small models that happened 50 times in the first run, and in 37 of the 50 the same model got the same drawing right in one of its two later runs.
 
 Right answers from the drawing → for the same beams in words, of 40 per kind:
 
@@ -113,7 +113,7 @@ The symmetry mistake doesn't need a drawing. Flash-Lite gets 20 of the almost sy
 | anthropic/claude-haiku-5-5 | 38, 36, 36 | 39, 40, 38 | 39 |
 | loads misplaced because of the gap | 46 of 360 | 1 of 360 | |
 
-The models can read the figure and work out the missing length. They don't notice that a number is missing. Details in the [notes](results/NOTES-kaggle.md).
+The models can read the figure and work out the missing length. With an empty gap the small ones sometimes don't notice that a number is missing: in 44 of the 46 replies that misplaced a load the gap is never mentioned. Other replies do point it out. The question mark may also help by drawing attention to the gap, and this test can't separate the two. Details in the [notes](results/NOTES-kaggle.md).
 
 ```bash
 python -m evals.bench --level hard --text --provider gemini --model <model> --price 0,0 --rpm 8

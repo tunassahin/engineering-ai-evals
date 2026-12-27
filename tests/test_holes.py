@@ -65,6 +65,7 @@ def test_no_hints_reach_the_model(tmp_path):
     ("ANSWER: 65, 140, 190, 215, 260", [65, 140, 190, 215, 260]), ("**ANSWER: 65 mm, 140 mm, 190 mm, 215 mm, 260 mm**", [65, 140, 190, 215, 260]),
     ("answer: 65; 140; 190; 215; 260.", [65, 140, 190, 215, 260]), ("ANSWER: 65, 140, 190, 215", None), ("ANSWER: 65, 140, 190, 215, 260, 290", None),
     ("ANSWER: 1, 2, 3, 4, 5\nWait.\nANSWER: 65, 140, 190, 215.5, 260", [65, 140, 190, 215.5, 260]), ("65, 140, 190, 215, 260", None), ("ANSWER: 65, 140, ?, 215, 260", None),
+    ("ANSWER: 65, 140, 190, 215, 260\nActually, the third one is 195.", None),
 ])
 def test_parse(line, want):
     assert holes.parse(line) == want

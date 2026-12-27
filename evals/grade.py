@@ -12,10 +12,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 from dataclasses import dataclass
 
 from . import text_tasks, vision_tasks
+from .sketchbench import within
 
 VISION_REL_TOL = 0.02
 
@@ -31,7 +31,7 @@ class Grade:
 
 def _close(got, expected: float, rel_tol: float) -> bool:
     try:
-        return math.isclose(float(got), expected, rel_tol=rel_tol, abs_tol=1e-9)
+        return within(float(got), expected, rel_tol)
     except (TypeError, ValueError):
         return False
 

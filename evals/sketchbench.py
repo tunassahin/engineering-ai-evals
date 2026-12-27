@@ -108,11 +108,17 @@ def write_suite(n: int, seed: int, out: str | Path, render_images: bool = True) 
 
 # --- grading -------------------------------------------------------------------
 
+def within(got: float, expected: float, rel_tol: float) -> bool:
+    """At most rel_tol away, measured from the expected value. math.isclose measures from the larger of the two,
+    which lets a bit more in above than below."""
+    return abs(got - expected) <= rel_tol * abs(expected) + 1e-9
+
+
 def _ok(got, expected: list[float], rel_tol: float = REL_TOL) -> bool:
     if not isinstance(got, (list, tuple)) or len(got) != len(expected):
         return False
     try:
-        return all(math.isclose(float(g), e, rel_tol=rel_tol, abs_tol=1e-9)
+        return all(within(float(g), e, rel_tol)
                    for g, e in zip(got, expected))
     except (TypeError, ValueError):
         return False
