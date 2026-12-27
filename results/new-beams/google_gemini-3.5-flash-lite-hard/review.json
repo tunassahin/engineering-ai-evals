@@ -1,0 +1,6 @@
+{
+ "sh2030-missing-001": {
+  "right": false,
+  "why": "The missing step is 0.5 m. It took 1 m, the last number, and put the 4 kN load at 6.5 m instead of 6 m."
+ }
+}

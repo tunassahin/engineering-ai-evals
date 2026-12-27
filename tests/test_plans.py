@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -129,3 +130,13 @@ def test_command_line(tmp_path, capsys):
     play(tmp_path, "holes", "lab/m", plate(0, says=True), n=2)
     plans.main([str(tmp_path), "--read", str(tmp_path / "read.md")])
     assert "2 replies to read" in capsys.readouterr().out and "does not add up" in (tmp_path / "read.md").read_text()
+
+
+@pytest.mark.skipif(not Path("results/holes").is_dir(), reason="needs the stored runs")
+def test_the_published_runs_of_27_december():
+    runs = plans.load("results")
+    new, holes_ = plans.markdown(runs).split("## A missing dimension on a plate")
+    assert "loads misplaced in 15 of 120" in new and "**The error is there on new beams too.**" in new and "No verdict yet" not in new
+    assert "a neighbour's number in the gap in 24 of 120" in holes_
+    assert {r.name.split("/")[1]: sum(map(r.says_so, r.ids("clash"))) for r in runs["holes"]} == {
+        "claude-haiku-5-5": 40, "claude-sonnet-5-5@default": 40, "gemini-3.5-flash-lite": 6, "gemma-4-31b": 34, "gpt-6-luna": 37, "gpt-6.2-sol": 40}

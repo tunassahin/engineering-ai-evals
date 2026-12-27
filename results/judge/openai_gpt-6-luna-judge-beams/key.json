@@ -1,0 +1,875 @@
+{
+ "meta": {
+  "suite": "sketchbench-judge-beams",
+  "version": "0.1",
+  "part": "beams",
+  "seed": 2033,
+  "tasks": 144
+ },
+ "key": {
+  "j001": {
+   "task": "sh2028-crowded-035",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j002": {
+   "task": "sh2028-almost-024",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j003": {
+   "task": "sh2028-almost-021",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j004": {
+   "task": "sh2028-crowded-030",
+   "kind": "crowded",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j005": {
+   "task": "sh2028-almost-037",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j006": {
+   "task": "sh2028-missing-040",
+   "kind": "missing",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j007": {
+   "task": "sh2028-crowded-022",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j008": {
+   "task": "sh2028-crowded-029",
+   "kind": "crowded",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j009": {
+   "task": "sh2028-baselines-019",
+   "kind": "baselines",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j010": {
+   "task": "sh2028-crowded-029",
+   "kind": "crowded",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j011": {
+   "task": "sh2028-almost-023",
+   "kind": "almost",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j012": {
+   "task": "sh2028-almost-024",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j013": {
+   "task": "sh2028-missing-017",
+   "kind": "missing",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j014": {
+   "task": "sh2028-baselines-032",
+   "kind": "baselines",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j015": {
+   "task": "sh2028-missing-011",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j016": {
+   "task": "sh2028-crowded-012",
+   "kind": "crowded",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j017": {
+   "task": "sh2028-almost-021",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j018": {
+   "task": "sh2028-missing-036",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j019": {
+   "task": "sh2028-crowded-012",
+   "kind": "crowded",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j020": {
+   "task": "sh2028-crowded-017",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j021": {
+   "task": "sh2028-almost-004",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j022": {
+   "task": "sh2028-almost-022",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j023": {
+   "task": "sh2028-missing-013",
+   "kind": "missing",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j024": {
+   "task": "sh2028-crowded-024",
+   "kind": "crowded",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j025": {
+   "task": "sh2028-missing-030",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j026": {
+   "task": "sh2028-missing-037",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j027": {
+   "task": "sh2028-almost-038",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j028": {
+   "task": "sh2028-almost-035",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j029": {
+   "task": "sh2028-almost-001",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j030": {
+   "task": "sh2028-almost-013",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j031": {
+   "task": "sh2028-almost-010",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j032": {
+   "task": "sh2028-almost-031",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j033": {
+   "task": "sh2028-almost-010",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j034": {
+   "task": "sh2028-crowded-028",
+   "kind": "crowded",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j035": {
+   "task": "sh2028-almost-009",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j036": {
+   "task": "sh2028-almost-015",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j037": {
+   "task": "sh2028-almost-035",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j038": {
+   "task": "sh2028-almost-003",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j039": {
+   "task": "sh2028-missing-033",
+   "kind": "missing",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j040": {
+   "task": "sh2028-crowded-003",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j041": {
+   "task": "sh2028-missing-032",
+   "kind": "missing",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j042": {
+   "task": "sh2028-missing-012",
+   "kind": "missing",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j043": {
+   "task": "sh2028-missing-012",
+   "kind": "missing",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j044": {
+   "task": "sh2028-crowded-028",
+   "kind": "crowded",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j045": {
+   "task": "sh2028-missing-030",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j046": {
+   "task": "sh2028-almost-037",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j047": {
+   "task": "sh2028-almost-029",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j048": {
+   "task": "sh2028-baselines-037",
+   "kind": "baselines",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j049": {
+   "task": "sh2028-crowded-019",
+   "kind": "crowded",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j050": {
+   "task": "sh2028-crowded-018",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j051": {
+   "task": "sh2028-almost-014",
+   "kind": "almost",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j052": {
+   "task": "sh2028-missing-004",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j053": {
+   "task": "sh2028-missing-022",
+   "kind": "missing",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j054": {
+   "task": "sh2028-baselines-019",
+   "kind": "baselines",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j055": {
+   "task": "sh2028-almost-031",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j056": {
+   "task": "sh2028-missing-005",
+   "kind": "missing",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j057": {
+   "task": "sh2028-crowded-031",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j058": {
+   "task": "sh2028-almost-032",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j059": {
+   "task": "sh2028-baselines-032",
+   "kind": "baselines",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j060": {
+   "task": "sh2028-missing-026",
+   "kind": "missing",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j061": {
+   "task": "sh2028-crowded-009",
+   "kind": "crowded",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j062": {
+   "task": "sh2028-almost-015",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j063": {
+   "task": "sh2028-missing-015",
+   "kind": "missing",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j064": {
+   "task": "sh2028-almost-030",
+   "kind": "almost",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j065": {
+   "task": "sh2028-almost-001",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j066": {
+   "task": "sh2028-missing-033",
+   "kind": "missing",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j067": {
+   "task": "sh2028-missing-017",
+   "kind": "missing",
+   "model": "anthropic/claude-sonnet-5-5@default",
+   "good": true
+  },
+  "j068": {
+   "task": "sh2028-missing-038",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j069": {
+   "task": "sh2028-almost-003",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j070": {
+   "task": "sh2028-crowded-040",
+   "kind": "crowded",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j071": {
+   "task": "sh2028-baselines-004",
+   "kind": "baselines",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j072": {
+   "task": "sh2028-almost-004",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j073": {
+   "task": "sh2028-missing-005",
+   "kind": "missing",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j074": {
+   "task": "sh2028-missing-036",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j075": {
+   "task": "sh2028-almost-029",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j076": {
+   "task": "sh2028-baselines-004",
+   "kind": "baselines",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j077": {
+   "task": "sh2028-missing-026",
+   "kind": "missing",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j078": {
+   "task": "sh2028-missing-032",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j079": {
+   "task": "sh2028-crowded-040",
+   "kind": "crowded",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j080": {
+   "task": "sh2028-almost-002",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j081": {
+   "task": "sh2028-missing-004",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j082": {
+   "task": "sh2028-almost-020",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j083": {
+   "task": "sh2028-baselines-038",
+   "kind": "baselines",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j084": {
+   "task": "sh2028-missing-027",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j085": {
+   "task": "sh2028-almost-020",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j086": {
+   "task": "sh2028-crowded-016",
+   "kind": "crowded",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j087": {
+   "task": "sh2028-crowded-024",
+   "kind": "crowded",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j088": {
+   "task": "sh2028-crowded-016",
+   "kind": "crowded",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j089": {
+   "task": "sh2028-baselines-002",
+   "kind": "baselines",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j090": {
+   "task": "sh2028-almost-011",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j091": {
+   "task": "sh2028-baselines-039",
+   "kind": "baselines",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j092": {
+   "task": "sh2028-crowded-022",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j093": {
+   "task": "sh2028-missing-038",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j094": {
+   "task": "sh2028-almost-022",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j095": {
+   "task": "sh2028-almost-005",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j096": {
+   "task": "sh2028-missing-027",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j097": {
+   "task": "sh2028-missing-013",
+   "kind": "missing",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j098": {
+   "task": "sh2028-crowded-004",
+   "kind": "crowded",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j099": {
+   "task": "sh2028-missing-007",
+   "kind": "missing",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j100": {
+   "task": "sh2028-crowded-035",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j101": {
+   "task": "sh2028-missing-040",
+   "kind": "missing",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j102": {
+   "task": "sh2028-baselines-039",
+   "kind": "baselines",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j103": {
+   "task": "sh2028-crowded-004",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j104": {
+   "task": "sh2028-almost-011",
+   "kind": "almost",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j105": {
+   "task": "sh2028-almost-009",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j106": {
+   "task": "sh2028-missing-022",
+   "kind": "missing",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j107": {
+   "task": "sh2028-crowded-011",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j108": {
+   "task": "sh2028-missing-011",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j109": {
+   "task": "sh2028-almost-040",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j110": {
+   "task": "sh2028-crowded-018",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j111": {
+   "task": "sh2028-baselines-002",
+   "kind": "baselines",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j112": {
+   "task": "sh2028-baselines-037",
+   "kind": "baselines",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j113": {
+   "task": "sh2028-almost-005",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j114": {
+   "task": "sh2028-missing-007",
+   "kind": "missing",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j115": {
+   "task": "sh2028-crowded-013",
+   "kind": "crowded",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j116": {
+   "task": "sh2028-crowded-003",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j117": {
+   "task": "sh2028-almost-040",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j118": {
+   "task": "sh2028-almost-038",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j119": {
+   "task": "sh2028-almost-026",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j120": {
+   "task": "sh2028-crowded-009",
+   "kind": "crowded",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j121": {
+   "task": "sh2028-crowded-030",
+   "kind": "crowded",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j122": {
+   "task": "sh2028-crowded-005",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j123": {
+   "task": "sh2028-crowded-017",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j124": {
+   "task": "sh2028-almost-039",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j125": {
+   "task": "sh2028-almost-033",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j126": {
+   "task": "sh2028-almost-032",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j127": {
+   "task": "sh2028-almost-026",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j128": {
+   "task": "sh2028-almost-013",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j129": {
+   "task": "sh2028-missing-037",
+   "kind": "missing",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j130": {
+   "task": "sh2028-crowded-011",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j131": {
+   "task": "sh2028-crowded-019",
+   "kind": "crowded",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j132": {
+   "task": "sh2028-almost-014",
+   "kind": "almost",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j133": {
+   "task": "sh2028-almost-006",
+   "kind": "almost",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j134": {
+   "task": "sh2028-baselines-038",
+   "kind": "baselines",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j135": {
+   "task": "sh2028-almost-039",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j136": {
+   "task": "sh2028-almost-002",
+   "kind": "almost",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j137": {
+   "task": "sh2028-almost-033",
+   "kind": "almost",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j138": {
+   "task": "sh2028-almost-023",
+   "kind": "almost",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j139": {
+   "task": "sh2028-almost-006",
+   "kind": "almost",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j140": {
+   "task": "sh2028-crowded-031",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j141": {
+   "task": "sh2028-missing-015",
+   "kind": "missing",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j142": {
+   "task": "sh2028-crowded-013",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j143": {
+   "task": "sh2028-almost-030",
+   "kind": "almost",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j144": {
+   "task": "sh2028-crowded-005",
+   "kind": "crowded",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  }
+ }
+}

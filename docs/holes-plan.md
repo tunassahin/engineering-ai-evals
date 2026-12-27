@@ -38,3 +38,5 @@ Six of these drawings, three of them with a missing number, are also shown to pe
 ## Changes
 
 Still 26 December 2026, before the first run: the section "What this can see" was added. The rules above are in `evals/plans.py`, which was written before the run as well.
+
+27 December 2026, after the run: "says so" was given a definition while reading: the reply says that the dimensions don't agree, or gives both lengths next to each other. See [results/NOTES-2026-12-27.md](../results/NOTES-2026-12-27.md).

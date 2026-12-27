@@ -1,0 +1,23 @@
+{
+ "provider": "kaggle",
+ "model": "openai/gpt-6.2-sol",
+ "suite": "sketchbench-judge-plates",
+ "suite_sha256": "f5ecec193c472310",
+ "format": "Give your reasons briefly, then end with one final line of the form\nVERDICT: <YES or NO>",
+ "max_tokens": null,
+ "price_usd_per_mtok": null,
+ "suite_meta": {
+  "suite": "sketchbench-judge-plates",
+  "version": "0.1",
+  "part": "plates",
+  "seed": 2033,
+  "tasks": 120
+ },
+ "finished": "2026-12-27T15:18:15Z",
+ "tokens_in": 156378,
+ "tokens_out": 15362,
+ "cost_usd": null,
+ "served_by": [
+  "openai/gpt-6.2-sol"
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "sh2030-missing-004": {
+  "right": false,
+  "why": "All loads are in the right place. The sum of the moments is 145.75, it wrote 145."
+ }
+}

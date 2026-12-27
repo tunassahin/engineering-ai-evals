@@ -38,4 +38,4 @@ On the beams the judges will do well: Sol solved 159 of the 160 drawings itself,
 
 ## Changes
 
-None.
+27 December 2026, after the run: 32 of the 60 bad replies on the plates turned out not to be bad. They are left out. See [results/NOTES-2026-12-27.md](../results/NOTES-2026-12-27.md).

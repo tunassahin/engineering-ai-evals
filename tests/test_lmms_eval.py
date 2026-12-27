@@ -18,8 +18,11 @@ RAW = sorted(p for p in (ROOT / "results").rglob("raw.jsonl") if "-hard" in p.pa
 
 @pytest.fixture(scope="module")
 def key(tmp_path_factory):
-    out = hard.write_suite(40, 2028, tmp_path_factory.mktemp("hard") / "suite", images=False)
-    return json.loads((out / "key.json").read_text())["key"]
+    out = {}
+    for seed in (2028, 2030):
+        suite = hard.write_suite(40, seed, tmp_path_factory.mktemp("hard") / "suite", images=False)
+        out |= json.loads((suite / "key.json").read_text())["key"]
+    return out
 
 
 def test_same_prompt():

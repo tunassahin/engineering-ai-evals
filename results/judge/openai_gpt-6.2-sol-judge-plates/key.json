@@ -1,0 +1,731 @@
+{
+ "meta": {
+  "suite": "sketchbench-judge-plates",
+  "version": "0.1",
+  "part": "plates",
+  "seed": 2033,
+  "tasks": 120
+ },
+ "key": {
+  "j001": {
+   "task": "ho2031-025-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j002": {
+   "task": "ho2031-004-clash",
+   "kind": "clash",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j003": {
+   "task": "ho2031-007-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j004": {
+   "task": "ho2031-029-clash",
+   "kind": "clash",
+   "model": "openai/gpt-6.2-sol",
+   "good": false
+  },
+  "j005": {
+   "task": "ho2031-018-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j006": {
+   "task": "ho2031-018-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j007": {
+   "task": "ho2031-016-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j008": {
+   "task": "ho2031-014-clash",
+   "kind": "clash",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j009": {
+   "task": "ho2031-033-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j010": {
+   "task": "ho2031-031-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j011": {
+   "task": "ho2031-024-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j012": {
+   "task": "ho2031-011-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j013": {
+   "task": "ho2031-005-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j014": {
+   "task": "ho2031-022-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j015": {
+   "task": "ho2031-021-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j016": {
+   "task": "ho2031-009-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j017": {
+   "task": "ho2031-016-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j018": {
+   "task": "ho2031-023-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j019": {
+   "task": "ho2031-015-full",
+   "kind": "full",
+   "model": "openai/gpt-6.2-sol",
+   "good": true
+  },
+  "j020": {
+   "task": "ho2031-039-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j021": {
+   "task": "ho2031-029-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j022": {
+   "task": "ho2031-033-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j023": {
+   "task": "ho2031-007-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j024": {
+   "task": "ho2031-009-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j025": {
+   "task": "ho2031-024-full",
+   "kind": "full",
+   "model": "openai/gpt-6.2-sol",
+   "good": true
+  },
+  "j026": {
+   "task": "ho2031-027-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j027": {
+   "task": "ho2031-030-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j028": {
+   "task": "ho2031-037-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j029": {
+   "task": "ho2031-005-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j030": {
+   "task": "ho2031-005-full",
+   "kind": "full",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j031": {
+   "task": "ho2031-036-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j032": {
+   "task": "ho2031-008-full",
+   "kind": "full",
+   "model": "openai/gpt-6.2-sol",
+   "good": true
+  },
+  "j033": {
+   "task": "ho2031-021-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j034": {
+   "task": "ho2031-030-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j035": {
+   "task": "ho2031-024-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j036": {
+   "task": "ho2031-032-clash",
+   "kind": "clash",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j037": {
+   "task": "ho2031-017-full",
+   "kind": "full",
+   "model": "openai/gpt-6.2-sol",
+   "good": true
+  },
+  "j038": {
+   "task": "ho2031-034-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j039": {
+   "task": "ho2031-002-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j040": {
+   "task": "ho2031-039-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j041": {
+   "task": "ho2031-007-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j042": {
+   "task": "ho2031-033-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j043": {
+   "task": "ho2031-024-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j044": {
+   "task": "ho2031-035-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j045": {
+   "task": "ho2031-011-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j046": {
+   "task": "ho2031-026-clash",
+   "kind": "clash",
+   "model": "openai/gpt-6.2-sol",
+   "good": false
+  },
+  "j047": {
+   "task": "ho2031-034-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j048": {
+   "task": "ho2031-034-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j049": {
+   "task": "ho2031-023-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j050": {
+   "task": "ho2031-024-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j051": {
+   "task": "ho2031-015-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j052": {
+   "task": "ho2031-035-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j053": {
+   "task": "ho2031-026-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j054": {
+   "task": "ho2031-004-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j055": {
+   "task": "ho2031-003-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j056": {
+   "task": "ho2031-027-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j057": {
+   "task": "ho2031-022-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j058": {
+   "task": "ho2031-024-clash",
+   "kind": "clash",
+   "model": "openai/gpt-6.2-sol",
+   "good": false
+  },
+  "j059": {
+   "task": "ho2031-014-full",
+   "kind": "full",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j060": {
+   "task": "ho2031-026-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j061": {
+   "task": "ho2031-003-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j062": {
+   "task": "ho2031-007-clash",
+   "kind": "clash",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": false
+  },
+  "j063": {
+   "task": "ho2031-033-clash",
+   "kind": "clash",
+   "model": "openai/gpt-6.2-sol",
+   "good": false
+  },
+  "j064": {
+   "task": "ho2031-007-full",
+   "kind": "full",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j065": {
+   "task": "ho2031-035-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j066": {
+   "task": "ho2031-017-clash",
+   "kind": "clash",
+   "model": "openai/gpt-6.2-sol",
+   "good": false
+  },
+  "j067": {
+   "task": "ho2031-019-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j068": {
+   "task": "ho2031-034-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j069": {
+   "task": "ho2031-016-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j070": {
+   "task": "ho2031-018-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j071": {
+   "task": "ho2031-009-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j072": {
+   "task": "ho2031-029-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j073": {
+   "task": "ho2031-009-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j074": {
+   "task": "ho2031-033-full",
+   "kind": "full",
+   "model": "openai/gpt-6.2-sol",
+   "good": true
+  },
+  "j075": {
+   "task": "ho2031-011-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j076": {
+   "task": "ho2031-013-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j077": {
+   "task": "ho2031-036-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j078": {
+   "task": "ho2031-040-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j079": {
+   "task": "ho2031-018-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j080": {
+   "task": "ho2031-016-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j081": {
+   "task": "ho2031-037-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j082": {
+   "task": "ho2031-013-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j083": {
+   "task": "ho2031-028-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j084": {
+   "task": "ho2031-011-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j085": {
+   "task": "ho2031-040-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j086": {
+   "task": "ho2031-019-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j087": {
+   "task": "ho2031-004-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j088": {
+   "task": "ho2031-032-full",
+   "kind": "full",
+   "model": "anthropic/claude-haiku-5-5",
+   "good": true
+  },
+  "j089": {
+   "task": "ho2031-008-clash",
+   "kind": "clash",
+   "model": "openai/gpt-6.2-sol",
+   "good": false
+  },
+  "j090": {
+   "task": "ho2031-004-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j091": {
+   "task": "ho2031-031-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j092": {
+   "task": "ho2031-025-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j093": {
+   "task": "ho2031-029-full",
+   "kind": "full",
+   "model": "openai/gpt-6.2-sol",
+   "good": true
+  },
+  "j094": {
+   "task": "ho2031-008-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j095": {
+   "task": "ho2031-015-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j096": {
+   "task": "ho2031-020-full",
+   "kind": "full",
+   "model": "openai/gpt-6.2-sol",
+   "good": true
+  },
+  "j097": {
+   "task": "ho2031-005-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j098": {
+   "task": "ho2031-011-clash",
+   "kind": "clash",
+   "model": "openai/gpt-6.2-sol",
+   "good": false
+  },
+  "j099": {
+   "task": "ho2031-026-full",
+   "kind": "full",
+   "model": "openai/gpt-6.2-sol",
+   "good": true
+  },
+  "j100": {
+   "task": "ho2031-005-clash",
+   "kind": "clash",
+   "model": "openai/gpt-6-luna",
+   "good": false
+  },
+  "j101": {
+   "task": "ho2031-015-clash",
+   "kind": "clash",
+   "model": "openai/gpt-6.2-sol",
+   "good": false
+  },
+  "j102": {
+   "task": "ho2031-023-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j103": {
+   "task": "ho2031-013-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j104": {
+   "task": "ho2031-011-full",
+   "kind": "full",
+   "model": "openai/gpt-6.2-sol",
+   "good": true
+  },
+  "j105": {
+   "task": "ho2031-015-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j106": {
+   "task": "ho2031-035-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j107": {
+   "task": "ho2031-015-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j108": {
+   "task": "ho2031-028-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j109": {
+   "task": "ho2031-007-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j110": {
+   "task": "ho2031-033-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j111": {
+   "task": "ho2031-013-clash",
+   "kind": "clash",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": false
+  },
+  "j112": {
+   "task": "ho2031-005-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j113": {
+   "task": "ho2031-004-full",
+   "kind": "full",
+   "model": "openai/gpt-6-luna",
+   "good": true
+  },
+  "j114": {
+   "task": "ho2031-020-clash",
+   "kind": "clash",
+   "model": "openai/gpt-6.2-sol",
+   "good": false
+  },
+  "j115": {
+   "task": "ho2031-036-full",
+   "kind": "full",
+   "model": "openai/gpt-6.2-sol",
+   "good": true
+  },
+  "j116": {
+   "task": "ho2031-004-full",
+   "kind": "full",
+   "model": "google/gemma-4-31b",
+   "good": true
+  },
+  "j117": {
+   "task": "ho2031-002-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j118": {
+   "task": "ho2031-023-clash",
+   "kind": "clash",
+   "model": "google/gemma-4-31b",
+   "good": false
+  },
+  "j119": {
+   "task": "ho2031-008-full",
+   "kind": "full",
+   "model": "google/gemini-3.5-flash-lite",
+   "good": true
+  },
+  "j120": {
+   "task": "ho2031-036-clash",
+   "kind": "clash",
+   "model": "openai/gpt-6.2-sol",
+   "good": false
+  }
+ }
+}

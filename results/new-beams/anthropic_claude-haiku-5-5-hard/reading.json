@@ -1,0 +1,10 @@
+{
+ "sh2030-missing-025": {
+  "gap": true,
+  "why": "The missing step is 1 m. It put 2.25 m, the next number, there."
+ },
+ "sh2030-missing-031": {
+  "gap": true,
+  "why": "The missing first step is 2 m. It put 1.25 m, the next number, there."
+ }
+}

@@ -25,6 +25,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from . import hard, holes
+from .review import read_verdicts
 from .run_model import read_raw
 from .stats import wilson
 from .vision_tasks import PROMPT as BEAM_PROMPT
@@ -119,7 +120,8 @@ def write_suite(part: str, out: str | Path, items: list[dict], images: bool = Tr
 
 
 class JudgeRun:
-    """A judge's run, scored. The key is kept next to the replies, because the plates depend on what the first models wrote."""
+    """A judge's run, scored. The key is kept next to the replies, because the plates depend on what the first models wrote.
+    `reading.json` names the replies that were picked as bad and aren't: {"<id>": {"mislabelled": true, "why": "..."}}. They don't count."""
 
     def __init__(self, folder: str | Path):
         self.folder = Path(folder)
@@ -128,6 +130,7 @@ class JudgeRun:
         self.part = self.meta["suite_meta"]["part"]
         self.rows = {r["id"]: r for r in read_raw(self.folder / "raw.jsonl", parse)}
         self.name = self.meta.get("model") or self.folder.name
+        self.mislabelled = {i for i, x in read_verdicts(self.folder, "mislabelled", set(self.key)).items() if x}
         self.complete = self.rows.keys() == self.key.keys()
 
     def right(self, i: str) -> bool:
@@ -135,7 +138,7 @@ class JudgeRun:
         return got is not None and bool(got[0]) == self.key[i]["good"]
 
     def share(self, good: bool | None = None, kind: str | None = None) -> tuple[int, int]:
-        ids = [i for i in self.rows if good in (None, self.key[i]["good"]) and kind in (None, self.key[i]["kind"])]
+        ids = [i for i in self.rows if i not in self.mislabelled and good in (None, self.key[i]["good"]) and kind in (None, self.key[i]["kind"])]
         return sum(map(self.right, ids)), len(ids)
 
 
@@ -145,11 +148,13 @@ def markdown(runs: list[JudgeRun]) -> str:
             return "—"
         lo, hi = wilson(k / n, n)
         return f"{k} of {n} ({100 * lo:.0f}–{100 * hi:.0f} %)"
-    out = ["Half of the replies are bad: 50 % is what a coin gets. 95 % intervals in brackets.", "",
+    out = ["Half of the replies were picked as bad: 50 % is what a coin gets. 95 % intervals in brackets.", "",
            "| Judge | Part | Right verdicts | Caught the bad reply | Let the good reply pass |", "|---|---|---|---|---|"]
     for r in runs:
         out.append(f"| {r.name}{'' if r.complete else ' *(unfinished)*'} | {r.part} | {cell(*r.share())} | {cell(*r.share(False))} | {cell(*r.share(True))} |")
     for r in runs:
+        if r.mislabelled:
+            out += ["", f"{r.name}, {r.part}: {len(r.mislabelled)} replies were picked as bad by mistake and are left out."]
         if r.part == "beams":
             kinds = sorted({v["kind"] for v in r.key.values()})
             out += ["", f"{r.name}, bad replies caught by kind of beam: " + "; ".join(f"{hard.SAYS[k]} {a} of {n}" for k in kinds for a, n in [r.share(False, k)] if n)]

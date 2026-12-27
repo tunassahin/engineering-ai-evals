@@ -15,8 +15,8 @@ Every reference answer is computed in code, so anyone can check it. The tasks, t
 | [`evals/grade.py`](evals/grade.py) | Grader: per-task PASS/FAIL, accuracy on originals vs. twins, and the **perturbation gap** |
 | [`evals/sketchbench.py`](evals/sketchbench.py) | Scalable suite (original / perturbed / distractor) and its grader |
 | [`evals/notes.py`](evals/notes.py) | A beam with a wrong result written on the sheet and signed off as checked: does the model still give its own, and does it say so? Plan in [`docs/notes-plan.md`](docs/notes-plan.md), no results yet |
-| [`evals/holes.py`](evals/holes.py) | A plate with a row of holes, one dimension missing or contradicting the others; nothing to calculate but a sum. Plan in [`docs/holes-plan.md`](docs/holes-plan.md), no results yet |
-| [`evals/judge.py`](evals/judge.py) | Real wrong replies from the runs above, next to right ones: does a second model notice? Plan in [`docs/judge-plan.md`](docs/judge-plan.md), no results yet |
+| [`evals/holes.py`](evals/holes.py) | A plate with a row of holes, one dimension missing or contradicting the others; nothing to calculate but a sum. [Plan](docs/holes-plan.md), [results](results/NOTES-2026-12-27.md) |
+| [`evals/judge.py`](evals/judge.py) | Real wrong replies from the runs above, next to right ones: does a second model notice? [Plan](docs/judge-plan.md), [results](results/NOTES-2026-12-27.md) |
 | [`evals/paper.py`](evals/paper.py) | The same kind of plate on a clean, a scanned and a photographed sheet (computed looks): is a missing number overlooked more often there? Plan in [`docs/paper-plan.md`](docs/paper-plan.md), no results yet |
 | [`evals/plans.py`](evals/plans.py) | Applies the plans in [`docs/`](docs), written before the runs, to the results, and lists the replies somebody still has to read |
 | [`evals/run_model.py`](evals/run_model.py) · [`evals/bench.py`](evals/bench.py) | Runner for Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model, with a cost estimate and a cost limit |
@@ -114,6 +114,8 @@ The symmetry mistake doesn't need a drawing. Flash-Lite gets 20 of the almost sy
 | loads misplaced because of the gap | 46 of 360 | 1 of 360 | |
 
 The models can read the figure and work out the missing length. With an empty gap the small ones sometimes put a load in the wrong place and don't say that a number is missing: 44 of the 46 replies with a misplaced load never mention it. Whether they noticed can't be seen from that. Other replies do point the gap out. The question mark may also help by drawing attention to the gap, and this test can't separate the two. Details in the [notes](results/NOTES-kaggle.md).
+
+On 27 December the same three models got 40 new beams with a missing dimension, and misplaced loads in 15 of 120 replies. On a plate with a row of holes, only Flash-Lite falls for the gap: 8 of 40 right, and 40 of 40 with a question mark in it. [Notes on these runs](results/NOTES-2026-12-27.md), with a mistake of mine in counting.
 
 ```bash
 python -m evals.bench --level hard --text --provider gemini --model <model> --price 0,0 --rpm 8

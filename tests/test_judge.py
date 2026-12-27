@@ -73,3 +73,10 @@ def test_kaggle(tmp_path, monkeypatch, capsys):
     assert r.complete and len(r.key) == 78 and r.share() == (39, 78) and r.share(False) == (0, 39) and r.share(True) == (39, 39)
     assert "ho2031-040-clash" not in {v["task"] for v in r.key.values()}
     assert "| lab/m | plates | 39 of 78 (" in capsys.readouterr().out and (tmp_path / "results.zip").exists()
+
+
+@pytest.mark.skipif(not Path("results/judge").is_dir(), reason="needs the stored runs")
+def test_replies_picked_as_bad_by_mistake_are_left_out():
+    luna, sol = (judge.JudgeRun(f"results/judge/openai_{m}-judge-plates") for m in ("gpt-6-luna", "gpt-6.2-sol"))
+    assert len(luna.key) == 120 and len(luna.mislabelled) == 32 == len(sol.mislabelled)
+    assert luna.share(False) == sol.share(False) == (28, 28) and luna.share(True) == (60, 60) and sol.share(True) == (51, 60)

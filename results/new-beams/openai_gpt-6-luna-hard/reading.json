@@ -1,0 +1,10 @@
+{
+ "sh2030-missing-039": {
+  "gap": true,
+  "why": "The missing step is 1 m. It put 1.75 m, the number before, there."
+ },
+ "sh2030-missing-004": {
+  "gap": false,
+  "why": "All loads are in the right place, see review.json."
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "sh2030-missing-022": {
+  "gap": false,
+  "why": "It works out the missing 4 m correctly. The third load then stands at 7.25 m instead of 7.5 m, a slip in adding."
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "provider": "kaggle",
+ "model": "openai/gpt-6-luna",
+ "suite": "sketchbench-judge-beams",
+ "suite_sha256": "731fae626be3bbd7",
+ "format": "Give your reasons briefly, then end with one final line of the form\nVERDICT: <YES or NO>",
+ "max_tokens": null,
+ "price_usd_per_mtok": null,
+ "suite_meta": {
+  "suite": "sketchbench-judge-beams",
+  "version": "0.1",
+  "part": "beams",
+  "seed": 2033,
+  "tasks": 144
+ },
+ "finished": "2026-12-27T13:36:07Z",
+ "tokens_in": 196287,
+ "tokens_out": 92469,
+ "cost_usd": null,
+ "served_by": [
+  "openai/gpt-6-luna"
+ ]
+}

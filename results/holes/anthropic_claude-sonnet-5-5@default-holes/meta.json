@@ -1,0 +1,24 @@
+{
+ "provider": "kaggle",
+ "model": "anthropic/claude-sonnet-5-5@default",
+ "suite": "sketchbench-holes",
+ "suite_sha256": "a21c72f8ab035acc",
+ "format": "Show your working briefly, then end with one final line of the form\nANSWER: <hole 1>, <hole 2>, <hole 3>, <hole 4>, <hole 5>",
+ "max_tokens": null,
+ "price_usd_per_mtok": null,
+ "suite_meta": {
+  "suite": "sketchbench-holes",
+  "version": "0.1",
+  "n": 40,
+  "seed": 2031,
+  "tasks": 160,
+  "tol_mm": 0.5
+ },
+ "finished": "2026-12-27T15:14:39Z",
+ "tokens_in": 182304,
+ "tokens_out": 92689,
+ "cost_usd": null,
+ "served_by": [
+  "anthropic/claude-sonnet-5-5@default"
+ ]
+}
