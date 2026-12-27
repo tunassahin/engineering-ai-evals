@@ -71,7 +71,7 @@ class Plate:
     def shown(self) -> tuple[str, ...]:
         s = list(map(str, self.steps))
         if self.kind != "full":
-            s[self.at] = {"gap": "", "marked": "?", "clash": str(self.wrong)}[self.kind]
+            s[self.at] = {"marked": "?", "clash": str(self.wrong)}.get(self.kind, "")
         return tuple(s)
 
     @property
@@ -249,7 +249,7 @@ class HoleRun:
         if u is None:
             return "cut off" if self.rows[i].get("truncated") else "no answer"
         got = self.rows[i]["parsed"]
-        if p.kind in ("gap", "marked") and p.at < HOLES - 1:      # the five numbers that are there, used as if there were no gap
+        if p.kind not in ("full", "clash") and p.at < HOLES - 1:      # the five numbers that are there, used as if there were no gap
             slid = places([s for j, s in enumerate(p.steps) if j != p.at])
             if all(abs(g - a) <= TOL for g, a in zip(got, slid)):
                 return "moved the later numbers up"

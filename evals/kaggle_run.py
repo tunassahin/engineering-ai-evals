@@ -15,6 +15,7 @@ In a notebook from https://www.kaggle.com/benchmarks/tasks/new, with the interne
     kaggle_run.compare_notes(["<model>"], limit=4)        # beams with a wrong result written on the sheet (evals.notes)
     kaggle_run.compare_holes(["<model>"], limit=4)        # a plate with a row of holes and a missing number (evals.holes)
     kaggle_run.compare_paper(["<model>"], limit=6)        # the same kind of plate on a clean, scanned and photographed sheet (evals.paper)
+    kaggle_run.compare_marks(["<model>"], limit=4)        # a question mark or a shape without meaning in the gap (evals.marks)
     kaggle_run.compare_judge(["<model>"], limit=4)        # does a second model notice what the first got wrong? (evals.judge)
 
 Every reply is kept in the format of `run_model`, so `evals.hard report` scores a
@@ -36,7 +37,7 @@ import time
 from pathlib import Path
 
 from . import compare as versus
-from . import hard, holes, judge, paper, run_model
+from . import hard, holes, judge, marks, paper, run_model
 from . import notes as noted
 
 
@@ -176,6 +177,19 @@ def run_paper(llm, *, n: int = 40, seed: int = 2032, limit: int | None = None, w
     return paper.PaperRun(out, suite)
 
 
+def run_marks(llm, *, part: str = "plates", n: int = 40, seed: int | None = None, limit: int | None = None, workers: int = 4,
+              folder: str | Path = ".", cap: int | None = None):
+    """One model on the plates or the beams with a mark in the gap, or on up to `limit` more of them. Goes on where it stopped."""
+    s, folder = marks.PARTS[part], Path(folder)
+    suite = folder / s.SUITE
+    if not (suite / "key.json").exists():
+        s.write(n, seed or s.SEED, suite)
+    out = folder / "results" / f"{llm.name.replace('/', '_')}-marks-{part}"
+    run_model.run(suite, out, ask_with(llm, **({"cap": cap} if cap else {})), limit=limit, workers=workers, max_tokens=cap,
+                  meta={"provider": "kaggle", "model": llm.name}, fmt=s.FORMAT, parse=s.parse)
+    return s(out, suite)
+
+
 def run_judge(llm, *, part: str = "beams", limit: int | None = None, workers: int = 4,
               folder: str | Path = ".", cap: int | None = None) -> judge.JudgeRun:
     """One model as the judge of replies that others gave. `plates` takes the replies from the holes runs in this folder,
@@ -236,6 +250,14 @@ def compare_paper(names: list[str], **options) -> None:
     """Several models on the sheets in three looks, then one table and results.zip."""
     if runs := _each(names, run_paper, options):
         print("\n" + paper.markdown(runs))
+    _pack(Path(options.get("folder", ".")))
+
+
+def compare_marks(names: list[str], **options) -> None:
+    """Several models on both parts, the plates and the beams, then the verdicts of the plan and results.zip."""
+    runs = [r for part in marks.PARTS for r in _each(names, run_marks, {"part": part} | options)]
+    if runs:
+        print("\n" + marks.markdown(runs))
     _pack(Path(options.get("folder", ".")))
 
 
