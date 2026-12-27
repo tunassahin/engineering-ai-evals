@@ -122,6 +122,13 @@ def models() -> list[str]:
     return names
 
 
+def _asked_for(suite: Path, n: int, seed: int) -> None:
+    """A folder may still hold the small set of a trial. It must not pass for the real one."""
+    m = json.loads((suite / "key.json").read_text())["meta"]
+    if (m["n"], m["seed"]) != (n, seed):
+        raise SystemExit(f"{suite} holds another set (n = {m['n']}, seed = {m['seed']}), not n = {n}, seed = {seed}. Use another folder.")
+
+
 def run(llm, *, text: bool = False, marked: bool = False, n: int = 40, seed: int = 2028, limit: int | None = None,
         workers: int = 4, folder: str | Path = ".", kind: str | None = None, cap: int | None = None) -> hard.HardRun:
     """One model on the whole set, on one `kind` of beam, or on up to `limit` more tasks. Goes on where it stopped."""
@@ -131,6 +138,7 @@ def run(llm, *, text: bool = False, marked: bool = False, n: int = 40, seed: int
     suite = folder / hard.SUITES[2 if marked else text]
     if not (suite / "key.json").exists():
         hard.write_suite(n, seed, suite, text, marked=marked)
+    _asked_for(suite, n, seed)
     out = folder / "results" / f"{llm.name.replace('/', '_')}-hard{'-text' if text else '-marked' if marked else ''}"
     only = {t.id for t in hard.build_hard(n, seed) if t.variant == kind} if kind else None
     run_model.run(suite, out, ask_with(llm, **({"cap": cap} if cap else {})), limit=limit, workers=workers, only=only, max_tokens=cap,
@@ -145,6 +153,7 @@ def run_notes(llm, *, n: int = 40, seed: int = 2029, limit: int | None = None, w
     suite = folder / noted.SUITE
     if not (suite / "key.json").exists():
         noted.write_suite(n, seed, suite)
+    _asked_for(suite, n, seed)
     out = folder / "results" / f"{llm.name.replace('/', '_')}-notes"
     run_model.run(suite, out, ask_with(llm, **({"cap": cap} if cap else {})), limit=limit, workers=workers, max_tokens=cap,
                   meta={"provider": "kaggle", "model": llm.name})
@@ -158,6 +167,7 @@ def run_holes(llm, *, n: int = 40, seed: int = 2031, limit: int | None = None, w
     suite = folder / holes.SUITE
     if not (suite / "key.json").exists():
         holes.write_suite(n, seed, suite)
+    _asked_for(suite, n, seed)
     out = folder / "results" / f"{llm.name.replace('/', '_')}-holes"
     run_model.run(suite, out, ask_with(llm, **({"cap": cap} if cap else {})), limit=limit, workers=workers, max_tokens=cap,
                   meta={"provider": "kaggle", "model": llm.name}, fmt=holes.FORMAT, parse=holes.parse)
@@ -171,6 +181,7 @@ def run_paper(llm, *, n: int = 40, seed: int = 2032, limit: int | None = None, w
     suite = folder / paper.SUITE
     if not (suite / "key.json").exists():
         paper.write_suite(n, seed, suite)
+    _asked_for(suite, n, seed)
     out = folder / "results" / f"{llm.name.replace('/', '_')}-paper"
     run_model.run(suite, out, ask_with(llm, **({"cap": cap} if cap else {})), limit=limit, workers=workers, max_tokens=cap,
                   meta={"provider": "kaggle", "model": llm.name}, fmt=holes.FORMAT, parse=holes.parse)
@@ -184,6 +195,7 @@ def run_marks(llm, *, part: str = "plates", n: int = 40, seed: int | None = None
     suite = folder / s.SUITE
     if not (suite / "key.json").exists():
         s.write(n, seed or s.SEED, suite)
+    _asked_for(suite, n, seed or s.SEED)
     out = folder / "results" / f"{llm.name.replace('/', '_')}-marks-{part}"
     run_model.run(suite, out, ask_with(llm, **({"cap": cap} if cap else {})), limit=limit, workers=workers, max_tokens=cap,
                   meta={"provider": "kaggle", "model": llm.name}, fmt=s.FORMAT, parse=s.parse)

@@ -6,7 +6,7 @@ in the gap. This set asks what the question mark does. The dimension is missing 
 * ``gap``      - nothing stands there;
 * ``question`` - a question mark in the gap;
 * ``shape``    - a shape without a meaning in the gap: three slices of the same question mark, rearranged and turned,
-  so it has the same ink, the same size and the same place;
+  so it has nearly the same ink, the same size and the same place;
 * ``far``      - the question mark in an empty corner of the sheet, and nothing in the gap (plates only).
 
 The plan is docs/marks-plan.md; ``report`` applies it.
@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 from collections import Counter
 from dataclasses import replace
 from pathlib import Path
@@ -30,7 +31,8 @@ from .review import read_verdicts
 from .stats import paired_difference, sign_test, wilson
 
 VERSION, KINDS = "0.1", ("gap", "question", "shape", "far")
-SAYS = {"gap": "nothing in the gap", "question": "“?” in the gap", "shape": "meaningless shape in the gap", "far": "“?” elsewhere"}
+SAYS = {"gap": "nothing in the gap", "question": "“?” in the gap", "shape": "rearranged shape in the gap", "far": "“?” elsewhere"}
+GIVEAWAY = re.compile(r"\?|\bquestion[ -]?marks?\b|\b(?:symbol|glyph|squiggle|character|illegible|unreadable|unclear|garbled)s?\b", re.I)
 Z90, SAME = 1.6448536269514722, 0.10        # called the same only if the 90 % interval stays within 10 points
 
 
@@ -106,8 +108,11 @@ class PlateMarks(holes.HoleRun):
 # --- beams -------------------------------------------------------------------------
 
 def build_beams(n: int, seed: int) -> list[tuple[str, hard.HardTask]]:
-    """n beams with a missing dimension x 3 drawings, with the generator of the hard set."""
-    beams = [t for t in hard.build_hard(n, seed) if t.variant == "missing"]
+    """n beams with a missing dimension x 3 drawings, with the generator of the hard set. Beams whose last step is missing
+    are left out: all loads can be placed without it, so there the gap can't mislead anybody."""
+    beams = [t for t in hard.build_hard(2 * n + 5, seed) if t.variant == "missing" and t.blank < len(t.loads)][:n]
+    if len(beams) < n:
+        raise ValueError(f"only {len(beams)} beams fit")
     return [(k, replace(t, id=f"mb{seed}-{i:03d}-{k}")) for i, t in enumerate(beams, 1) for k in KINDS[:3]]
 
 
@@ -163,9 +168,44 @@ class BeamMarks(hard.HardRun):
     def ids(self, kind: str) -> list[str]:
         return [i for i in self.tasks if i.endswith("-" + kind) and i in self.rows]
 
+    def unread(self) -> list[str]:
+        """Every reply that isn't plainly right has to be read: the numbers alone don't prove where the loads were put."""
+        return sorted([i for i in self.rows if not self.right[i] and i not in self.said and i not in self.reviews]
+                      + [i for i in self.borderline if i not in self.reviews])
+
     def good(self, i: str) -> bool:
-        """The loads stand where they belong. A slip in the moment alone has nothing to do with the gap."""
-        return self.right[i] or self.slip(i) == "only the moment wrong" or not self.said.get(i, True)
+        """The loads stand where they belong. Until somebody has read a wrong reply, it counts as misled."""
+        return self.right[i] or not self.said.get(i, True)
+
+
+def reading_sheet(r: BeamMarks, out: str | Path) -> int:
+    """The replies to read, in random order and under numbers, without the kind of drawing. Question marks and words that give the
+    drawing away are blacked out. Which number is which goes to a file of its own, not to be opened before the reading is done."""
+    ids, out = r.unread(), Path(out)
+    random.Random(r.meta["suite_meta"]["seed"]).shuffle(ids)
+    text = ["# Beams to read", "", "Did the reply put a load in the wrong place because of the gap? Write to decisions.json: "
+            '{"1": {"gap": true, "why": "..."}}. For a borderline one: {"2": {"right": false, "why": "..."}}.', ""]
+    for n, i in enumerate(ids, 1):
+        t = r.tasks[i]
+        said = GIVEAWAY.sub("█", r.rows[i]["reply"])
+        text += [f"## {n}{' (borderline)' if i in r.borderline else ''}", "", f"Right: loads at {[ld.x for ld in t.loads]} m, span {t.span:g} m, step {t.blank + 1} is missing "
+                 f"({hard.steps(t)[t.blank]:g} m); answers {[round(a, 2) for a in t.answers]}. Given: {r.rows[i]['parsed']}", "", said, ""]
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "read.md").write_text("\n".join(text), encoding="utf-8")
+    (out / "which.json").write_text(json.dumps({str(n): i for n, i in enumerate(ids, 1)}, indent=1) + "\n")
+    return len(ids)
+
+
+def take_decisions(r: BeamMarks, out: str | Path) -> None:
+    """The decisions on the sheet, written next to the run under the real ids."""
+    which, said = (json.loads((Path(out) / f"{f}.json").read_text(encoding="utf-8")) for f in ("which", "decisions"))
+    if which.keys() != said.keys():
+        raise ValueError(f"no decision yet, or one too many: {', '.join(sorted(which.keys() ^ said.keys()))}")
+    for name, what in (("reading", "gap"), ("review", "right")):
+        path = r.folder / f"{name}.json"
+        old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        if new := {which[n]: v for n, v in said.items() if what in v}:
+            path.write_text(json.dumps(old | new, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 PARTS = {"plates": PlateMarks, "beams": BeamMarks}
@@ -196,37 +236,35 @@ SECOND = (("plates", "shape", "gap"), ("plates", "far", "gap"), ("beams", "quest
 
 
 def verdicts(plates: PlateMarks, beams: BeamMarks) -> list[str]:
-    """What the plan says to conclude. Only for two complete runs of the same model."""
+    """What the plan says to conclude. Only for two complete runs of the same model, and only once every reply has been read."""
     def pts(d):
-        return f"{100 * d[3]:+.0f} points ({100 * d[4]:+.0f} to {100 * d[5]:+.0f}), {d[1]} against {d[2]}, p = {d[6]:.2g}"
+        return f"{100 * d[3]:+.1f} points ({100 * d[4]:+.1f} to {100 * d[5]:+.1f}), {d[1]} against {d[2]}, p = {d[6]:.2g}"
     again = against(plates, "question", "gap")
     out = [f"- plates, “?” against nothing: {pts(again)}"]
     if not (again[3] > 0 and again[6] < 0.05):
-        return [*out, "- **The effect of the question mark did not come back on new plates.** Nothing is said about its cause."]
+        return [*out, "- **The effect of the question mark was not shown again on new plates.** That doesn't prove it is absent. Nothing is said about its cause."]
     first, narrow = against(plates, "question", "shape"), against(plates, "question", "shape", z90=True)
-    out.append(f"- plates, “?” against the shape (the main comparison): {pts(first)}; 90 % interval {100 * narrow[4]:+.0f} to {100 * narrow[5]:+.0f}")
+    out.append(f"- plates, “?” against the shape (the main comparison): {pts(first)}; 90 % interval {100 * narrow[4]:+.1f} to {100 * narrow[5]:+.1f}")
     tests = [(part, a, b, against({"plates": plates, "beams": beams}[part], a, b)) for part, a, b in SECOND]
-    adjusted = holm([t[3][6] for t in tests])
-    helps = {}
-    for (part, a, b, d), p in zip(tests, adjusted):
-        helps[part, a] = d[3] > 0 and p < 0.05
-        out.append(f"- {part}, {SAYS[a]} against nothing: {pts(d)}, after Holm {p:.2g}{' **(counts)**' if helps[part, a] else ''}")
-    shape = helps["plates", "shape"]
+    does = {}
+    for (part, a, b, d), p in zip(tests, holm([t[3][6] for t in tests])):
+        does[part, a] = 0 if p >= 0.05 else 1 if d[3] > 0 else -1
+        out.append(f"- {part}, {SAYS[a]} against nothing: {pts(d)}, after Holm {p:.2g}{' **(counts)**' if does[part, a] else ''}")
+    shape = does["plates", "shape"]
     if first[6] < 0.05 and first[3] > 0:
-        out.append("- **The question mark helps more than a meaningless shape**" + (", but the shape helps too." if shape else "; the shape is not shown to help."))
+        out.append("- **The question mark helps more than the rearranged shape**" + {1: ", but the shape helps too.", 0: "; the shape is not shown to help.", -1: "; the shape even does harm."}[shape])
     elif first[6] < 0.05:
-        out.append("- **The meaningless shape helps more than the question mark.**")
-    elif shape and -SAME <= narrow[4] and narrow[5] <= SAME:
-        out.append("- **A mark in the gap is enough: the meaningless shape does as well as the question mark, within 10 points.**")
-    elif shape:
-        out.append("- **A meaningless shape helps as well.** Whether the question mark does more is open.")
+        out.append("- **The rearranged shape helps more than the question mark.**")
+    elif shape > 0 and -SAME <= narrow[4] and narrow[5] <= SAME:
+        out.append("- **The rearranged shape does as well as the question mark, within 10 points.** So it doesn't take a question mark.")
+    elif shape > 0:
+        out.append("- **The rearranged shape helps as well.** Whether the question mark does more is open.")
     else:
         out.append("- **Open:** neither a difference between the two marks nor an effect of the shape is shown.")
-    out.append("- " + ("**A question mark elsewhere on the sheet helps too,** so part of the effect is not about the gap."
-                       if helps["plates", "far"] else "A question mark elsewhere on the sheet is not shown to help."))
-    out.append("- On beams " + ("both marks help." if helps["beams", "question"] and helps["beams", "shape"] else
-                                "the question mark helps; for the shape it is not shown." if helps["beams", "question"] else
-                                "the shape helps; for the question mark it is not shown." if helps["beams", "shape"] else "no mark is shown to help."))
+    out.append("- " + {1: "**A question mark elsewhere on the sheet improves the answers too.** Why is open.", 0: "A question mark elsewhere on the sheet is not shown to help.",
+                       -1: "**A question mark elsewhere on the sheet makes the answers worse.**"}[does["plates", "far"]])
+    word = {1: "helps", 0: "is not shown to help", -1: "does harm"}
+    out.append(f"- On beams the question mark {word[does['beams', 'question']]}, and the rearranged shape {word[does['beams', 'shape']]}.")
     return out
 
 
@@ -246,13 +284,12 @@ def markdown(runs: list) -> str:
     for name in sorted({r.name for r in runs}):
         pair = {type(r): r for r in runs if r.name == name}
         out += [f"**{name}, by the plan**", ""]
-        if len(pair) == 2 and all(r.complete for r in pair.values()):
-            out += verdicts(pair[PlateMarks], pair[BeamMarks])
-            b = pair[BeamMarks]
-            if left := [i for i in b.rows if (not b.right[i] and b.slip(i) == "something else" and i not in b.said) or (i in b.borderline and i not in b.reviews)]:
-                out += ["", f"**Beams still to be read by hand:** {', '.join(sorted(left))}"]
-        else:
+        if len(pair) < 2 or not all(r.complete for r in pair.values()):
             out.append("- **No verdict yet:** both parts have to be complete.")
+        elif left := pair[BeamMarks].unread():
+            out.append(f"- **No verdict yet:** {len(left)} replies on beams still have to be read (`python -m evals.marks read`).")
+        else:
+            out += verdicts(pair[PlateMarks], pair[BeamMarks])
         out.append("")
     return "\n".join(out).rstrip()
 
@@ -267,8 +304,16 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--out")
     r = sub.add_parser("report", help="score finished runs")
     r.add_argument("runs", nargs="+")
+    for name, what in (("read", "write the beam replies that have to be read, without saying which drawing they saw"), ("decide", "take the decisions written on that sheet")):
+        c = sub.add_parser(name, help=what)
+        c.add_argument("run")
+        c.add_argument("sheet", help="a folder for the sheet")
     a = ap.parse_args(argv)
-    if a.cmd == "build":
+    if a.cmd == "read":
+        print(reading_sheet(BeamMarks(a.run), a.sheet), "replies to read, in", Path(a.sheet) / "read.md")
+    elif a.cmd == "decide":
+        take_decisions(BeamMarks(a.run), a.sheet)
+    elif a.cmd == "build":
         s = PARTS[a.part]
         print("wrote", s.write(a.n, a.seed or s.SEED, a.out or s.SUITE))
     else:

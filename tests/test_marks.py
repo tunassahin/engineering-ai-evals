@@ -16,6 +16,7 @@ def test_the_set():
         assert [p.kind for p in g] == list(marks.KINDS) and len({(p.steps, p.at) for p in g}) == 1
         assert all(p.shown[p.at] == "" and p.total - sum(int(s) for s in p.shown if s) == p.steps[p.at] for p in g)
     for g in (BEAMS[i:i + 3] for i in range(0, 120, 3)):
+        assert g[0][1].blank < len(g[0][1].loads)            # a load comes after the gap
         assert [k for k, _ in g] == list(marks.KINDS[:3]) and len({(t.loads, t.blank) for _, t in g}) == 1
 
 
@@ -50,6 +51,17 @@ def test_the_two_marks_have_the_same_ink_size_and_place():
             plt.close("all")
 
 
+def test_ink_in_the_pictures_that_are_sent(tmp_path):
+    """At the real resolution the outline is rounded to pixels, so the ink is only nearly the same."""
+    from PIL import Image
+    for name, most in (("plates", 0.02), ("beams", 0.04)):
+        d = marks.PARTS[name].write(40, marks.PARTS[name].SEED, tmp_path / name) / "images"
+        for f in d.glob("*-gap.png"):
+            a, q, x = (np.asarray(Image.open(str(f).replace("-gap", f"-{k}")).convert("RGB")).astype(float) for k in ("gap", "question", "shape"))
+            assert q.shape == x.shape == a.shape
+            assert abs((a - x).sum() / (a - q).sum() - 1) < most, f.name
+
+
 def test_marks_touch_nothing():
     """Where a mark goes there is nothing on the drawing without it."""
     import matplotlib.pyplot as plt
@@ -75,7 +87,7 @@ def test_no_hints_reach_the_model(tmp_path):
         assert "missing" not in rows[0]["prompt"] and "?" not in rows[0]["prompt"]
 
 
-def run(tmp_path, part, misled, n=40):
+def run(tmp_path, part, misled, n=40, read=True):
     """A run in which the model puts the next number into the gap on the first `misled[kind]` drawings of a kind."""
     s = marks.PARTS[part]
     suite = s.write(n, s.SEED, tmp_path / f"s-{part}", images=False)
@@ -94,16 +106,22 @@ def run(tmp_path, part, misled, n=40):
     (out / "meta.json").write_text(json.dumps({"model": "lab/m", "suite_sha256": run_model._fingerprint(suite), "suite_meta": json.loads((suite / "key.json").read_text())["meta"]}))
     r = s(out)
     assert r.complete and s(out, suite).rows == r.rows
+    if read and part == "beams" and marks.reading_sheet(r, out / "sheet"):
+        which = json.loads((out / "sheet/which.json").read_text())
+        (out / "sheet/decisions.json").write_text(json.dumps({n: {"gap": True, "why": "made up"} for n in which}))
+        marks.take_decisions(r, out / "sheet")
+        r = s(out)
     return r
 
 
 @pytest.mark.parametrize("plates, beams, says", [
-    ({"gap": 30, "far": 30}, {"gap": 12}, ["A mark in the gap is enough", "elsewhere on the sheet is not shown", "both marks help"]),
-    ({"gap": 30, "far": 30, "shape": 30}, {"gap": 12, "shape": 12}, ["helps more than a meaningless shape**; the shape is not shown", "for the shape it is not shown"]),
-    ({"gap": 30, "far": 5, "shape": 12}, {}, ["but the shape helps too", "elsewhere on the sheet helps too", "no mark is shown"]),
+    ({"gap": 30, "far": 30}, {"gap": 12}, ["shape does as well as the question mark, within 10", "elsewhere on the sheet is not shown", "question mark helps, and the rearranged shape helps"]),
+    ({"gap": 30, "far": 30, "shape": 30}, {"gap": 12, "shape": 12}, ["helps more than the rearranged shape**; the shape is not shown", "question mark helps, and the rearranged shape is not shown"]),
+    ({"gap": 30, "far": 5, "shape": 12}, {}, ["but the shape helps too", "elsewhere on the sheet improves", "question mark is not shown to help, and"]),
     ({"gap": 30, "shape": 4}, {"gap": 12}, ["Whether the question mark does more is open"]),
-    ({"gap": 30, "question": 12}, {"gap": 12}, ["The meaningless shape helps more"]),
-    ({"gap": 4}, {"gap": 12}, ["did not come back"]),
+    ({"gap": 30, "question": 12}, {"gap": 12}, ["The rearranged shape helps more"]),
+    ({"gap": 10, "shape": 30, "far": 30}, {"shape": 12}, ["even does harm", "makes the answers worse", "rearranged shape does harm"]),
+    ({"gap": 4}, {"gap": 12}, ["was not shown again"]),
 ])
 def test_verdicts(tmp_path, plates, beams, says):
     runs = [run(tmp_path, "plates", plates), run(tmp_path, "beams", beams)]
@@ -111,6 +129,25 @@ def test_verdicts(tmp_path, plates, beams, says):
     for x in says:
         assert x in text
     assert marks.markdown(runs[:1]).endswith("both parts have to be complete.")
+
+
+def test_no_verdict_before_the_replies_are_read(tmp_path):
+    runs = [run(tmp_path, "plates", {"gap": 30}), run(tmp_path, "beams", {"gap": 12}, read=False)]
+    assert "12 replies on beams still have to be read" in marks.markdown(runs) and "shape does as well" not in marks.markdown(runs)
+    sheet = tmp_path / "sheet"
+    assert marks.reading_sheet(runs[1], sheet) == 12
+    text = (sheet / "read.md").read_text()
+    assert not any(k in text for k in ("-gap", "-question", "-shape", "mb2035", "?**"))
+    (sheet / "decisions.json").write_text(json.dumps({"1": {"gap": False, "why": "x"}}))
+    with pytest.raises(ValueError, match="no decision yet"):
+        marks.take_decisions(runs[1], sheet)
+    (sheet / "decisions.json").write_text(json.dumps({str(n): {"gap": False, "why": "a slip in adding up"} for n in range(1, 13)}))
+    marks.take_decisions(runs[1], sheet)
+    assert "question mark is not shown to help, and" in marks.markdown([runs[0], marks.BeamMarks(runs[1].folder)])
+
+
+def test_giveaways_are_blacked_out():
+    assert marks.GIVEAWAY.sub("█", "The step marked ? (a question mark, or an unclear symbol)") == "The step marked █ (a █, or an █ █)"
 
 
 def test_holm():
@@ -125,6 +162,8 @@ def test_kaggle(tmp_path, monkeypatch, capsys):
     kaggle_run.compare_marks(["lab/m"], n=2, folder=tmp_path, workers=1)
     assert "8 of 8 answered" in (got := capsys.readouterr().out) and "6 of 6 answered" in got and "by the plan" in got
     assert (tmp_path / "results.zip").exists()
+    with pytest.raises(SystemExit, match="holds another set"):              # the trial must not pass for the real run
+        kaggle_run.run_marks(llm, folder=tmp_path)
 
 
 def test_all_kinds_of_pairs_are_paired(tmp_path):
