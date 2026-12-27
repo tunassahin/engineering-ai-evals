@@ -30,7 +30,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .review import read_verdicts
-from .run_model import _fingerprint, read_raw
+from .run_model import _S, _fingerprint, last_answer, read_raw
 from .stats import paired_difference, sign_test, wilson
 
 KINDS = ("full", "gap", "marked", "clash")
@@ -42,14 +42,14 @@ PROMPT = ("The drawing shows a plate with a row of five holes. Using only the di
 FORMAT = ("\n\nShow your working briefly, then end with one final line of the form\n"
           "ANSWER: <hole 1>, <hole 2>, <hole 3>, <hole 4>, <hole 5>")
 _NUM = r"[-+]?\d+(?:\.\d*)?"
-_LINE = re.compile(rf"ANSWER\s*:\s*\**\s*({_NUM})(?:\s*mm)?" + rf"\s*[,;]\s*({_NUM})(?:\s*mm)?" * (HOLES - 1) + r"[\s.*$`]*\Z", re.I)
+_LINE = re.compile(rf"ANSWER{_S}:{_S}\**{_S}({_NUM})(?:{_S}mm)?" + rf"{_S}[,;]{_S}({_NUM})(?:{_S}mm)?" * (HOLES - 1) + r"[\s.*$`~]*\Z", re.I)
 
 
 def parse(reply: str) -> list[float] | None:
     """The five numbers on the last ANSWER line, or None if it says anything else or isn't the end of the reply."""
     text = reply.replace("\u2212", "-")
-    at = [m.start() for m in re.finditer(r"ANSWER\s*:", text, re.I)]
-    found = _LINE.match(text, at[-1]) if at else None
+    at = last_answer(text)
+    found = None if at is None else _LINE.match(text, at)
     return [float(x) for x in found.groups()] if found else None
 
 

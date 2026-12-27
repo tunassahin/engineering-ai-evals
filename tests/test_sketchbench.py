@@ -94,6 +94,12 @@ def test_report_table(tmp_path):
     ("ANSWER: 25, …", None),
     ("ANSWER: 6, 12\nActually, my final answer is 8, 15.", None),   # it changed its mind
     ("```\nANSWER: 6, 12\n```\n", [6.0, 12.0]),
+    ("~~~\nANSWER: 6, 12\n~~~", [6.0, 12.0]),
+    ("## **ANSWER: 6, 12**", [6.0, 12.0]),
+    ("WRONG ANSWER: 6, 12", None),
+    ("**Wrong** ANSWER: 6, 12", None),
+    ("The largest moment is 12 kN·m. ANSWER: 6, 12", [6.0, 12.0]),
+    ("ANSWER: 6,\n12", None),
 ])
 def test_parse_answer(reply, expected):
     assert run_model.parse_answer(reply) == expected

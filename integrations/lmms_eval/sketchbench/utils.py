@@ -16,9 +16,10 @@ REL_TOL = 0.02
 FORMAT = "\n\nShow your working briefly, then end with one final line of the form\nANSWER: <reaction at B in kN>, <maximum bending moment in kN*m>"
 
 _NUM = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
-_MORE = r"\s*(?:…|\.{3})?"  # "25.333…" is a number that goes on
+_S = r"[^\S\n]*"  # spaces, but the answer stays on one line
+_MORE = _S + r"(?:…|\.{3})?"  # "25.333…" is a number that goes on
 _ANSWER = re.compile(
-    rf"ANSWER\s*:\s*\**\s*({_NUM}){_MORE}\s*(?:kN)?\s*[,;]\s*({_NUM}){_MORE}\s*(?:kN\s*[*·⋅.-]?\s*m)?[\s.*$`]*\Z",
+    rf"ANSWER{_S}:{_S}\**{_S}({_NUM}){_MORE}{_S}(?:kN)?{_S}[,;]{_S}({_NUM}){_MORE}{_S}(?:kN{_S}[*·⋅.-]?{_S}m)?[\s.*$`~]*\Z",
     re.IGNORECASE,
 )
 
@@ -56,7 +57,9 @@ def parse_answer(reply: str) -> Optional[List[float]]:
     """The two numbers on the last ANSWER line, or None if the line is missing, says anything else or isn't the end of the reply."""
     text = reply.replace("\u2212", "-")
     starts = [m.start() for m in re.finditer(r"ANSWER\s*:", text, re.IGNORECASE)]
-    found = _ANSWER.match(text, starts[-1]) if starts else None
+    if not starts or text[text.rfind("\n", 0, starts[-1]) + 1 : starts[-1]].rstrip(" \t\r>*#$_`~")[-1:].isalnum():
+        return None  # no answer, or a word right before it: "WRONG ANSWER: 6, 12"
+    found = _ANSWER.match(text, starts[-1])
     return [float(x) for x in found.groups()] if found else None
 
 

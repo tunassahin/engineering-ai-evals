@@ -43,16 +43,26 @@ FORMAT = ("\n\nShow your working briefly, then end with one final line of the fo
           "ANSWER: <reaction at B in kN>, <maximum bending moment in kN*m>")
 
 _NUM = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
-_MORE = r"\s*(?:…|\.{3})?"      # "25.333…" is a number that goes on, not something else
+_S = r"[^\S\n]*"          # spaces, but the answer stays on one line
+_MORE = _S + r"(?:…|\.{3})?"      # "25.333…" is a number that goes on, not something else
 # Nothing but the two numbers and their units may stand on the line. "11,5; 22,75" is unanswered, not 11 and 5.
-_ANSWER = re.compile(rf"ANSWER\s*:\s*\**\s*({_NUM}){_MORE}\s*(?:kN)?\s*[,;]\s*({_NUM}){_MORE}\s*(?:kN\s*[*·⋅.-]?\s*m)?[\s.*$`]*\Z",
+_ANSWER = re.compile(rf"ANSWER{_S}:{_S}\**{_S}({_NUM}){_MORE}{_S}(?:kN)?{_S}[,;]{_S}({_NUM}){_MORE}{_S}(?:kN{_S}[*·⋅.-]?{_S}m)?[\s.*$`~]*\Z",
                      re.IGNORECASE)
+
+def last_answer(text: str) -> int | None:
+    """Where the last "ANSWER:" stands, or None if a word stands right before it, as in "WRONG ANSWER: 6, 12".
+    A finished sentence before it is fine."""
+    at = [m.start() for m in re.finditer(r"ANSWER\s*:", text, re.IGNORECASE)]
+    if not at or text[text.rfind("\n", 0, at[-1]) + 1:at[-1]].rstrip(" \t\r>*#$_`~")[-1:].isalnum():
+        return None
+    return at[-1]
+
 
 def parse_answer(reply: str) -> list[float] | None:
     """The two numbers on the last ANSWER line, or None if it is missing, says anything else or isn't the end of the reply."""
     text = reply.replace("\u2212", "-")
-    at = [m.start() for m in re.finditer(r"ANSWER\s*:", text, re.IGNORECASE)]
-    found = _ANSWER.match(text, at[-1]) if at else None
+    at = last_answer(text)
+    found = None if at is None else _ANSWER.match(text, at)
     return [float(x) for x in found.groups()] if found else None
 
 
