@@ -1,0 +1,24 @@
+{
+ "provider": "kaggle",
+ "model": "google/gemini-3.5-flash-lite",
+ "suite": "isaret/sketchbench-marks-beams",
+ "suite_sha256": "55c8ca9c43abbc44",
+ "format": "Show your working briefly, then end with one final line of the form\nANSWER: <reaction at B in kN>, <maximum bending moment in kN*m>",
+ "max_tokens": null,
+ "price_usd_per_mtok": null,
+ "suite_meta": {
+  "suite": "sketchbench-marks-beams",
+  "version": "0.1",
+  "n": 40,
+  "seed": 2035,
+  "tasks": 120,
+  "rel_tol": 0.02
+ },
+ "finished": "2026-12-28T17:42:43Z",
+ "tokens_in": 141600,
+ "tokens_out": 155691,
+ "cost_usd": null,
+ "served_by": [
+  "google/gemini-3.5-flash-lite"
+ ]
+}

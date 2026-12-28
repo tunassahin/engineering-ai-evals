@@ -67,3 +67,5 @@ The shape helps nearly as much as the question mark (65 to 95 % right), the dist
 ## Changes
 
 Before the first run, on the evening of 27 December, after ChatGPT had checked plan and code: ten beams with the last step missing were replaced, every beam reply that isn't plainly right is read without knowing its drawing, no verdict before that, the ink is called nearly the same, the sentences claim less, and the Kaggle run refuses a folder that still holds the small set of a trial.
+
+Asked on 28 December 2026. See [results/NOTES-2026-12-28.md](../results/NOTES-2026-12-28.md).

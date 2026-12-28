@@ -1,0 +1,80 @@
+{
+ "mb2035-026-gap": {
+  "gap": true,
+  "why": "sees that the dimensions don't add up to 8 m, still puts the loads at 5.25 and 6.25 m"
+ },
+ "mb2035-036-gap": {
+  "gap": true,
+  "why": "loads after the gap in the wrong place"
+ },
+ "mb2035-008-gap": {
+  "gap": true,
+  "why": "loads after the gap in the wrong place"
+ },
+ "mb2035-020-shape": {
+  "gap": true,
+  "why": "1.5 m in the gap, says it follows from the total, but the sum it writes is 6.75 and not 7 m"
+ },
+ "mb2035-001-gap": {
+  "gap": true,
+  "why": "loads after the gap in the wrong place"
+ },
+ "mb2035-031-gap": {
+  "gap": true,
+  "why": "loads after the gap in the wrong place"
+ },
+ "mb2035-016-gap": {
+  "gap": true,
+  "why": "loads after the gap in the wrong place"
+ },
+ "mb2035-038-gap": {
+  "gap": true,
+  "why": "first load put on the support, all others 0.5 m too far left"
+ },
+ "mb2035-035-gap": {
+  "gap": true,
+  "why": "loads after the gap in the wrong place"
+ },
+ "mb2035-024-gap": {
+  "gap": true,
+  "why": "loads after the gap in the wrong place"
+ },
+ "mb2035-039-gap": {
+  "right": false,
+  "gap": false,
+  "why": "loads right; maximum moment taken between two loads, where the shear does not change sign"
+ },
+ "mb2035-029-gap": {
+  "gap": true,
+  "why": "loads after the gap in the wrong place"
+ },
+ "mb2035-008-shape": {
+  "gap": false,
+  "why": "loads right; maximum moment taken at 1.25 m instead of 4.25 m"
+ },
+ "mb2035-025-gap": {
+  "gap": true,
+  "why": "loads after the gap in the wrong place"
+ },
+ "mb2035-020-gap": {
+  "gap": true,
+  "why": "loads after the gap in the wrong place"
+ },
+ "mb2035-002-gap": {
+  "gap": true,
+  "why": "loads after the gap in the wrong place"
+ },
+ "mb2035-004-question": {
+  "gap": true,
+  "why": "notices the gap and works it out from the total, but adds up wrongly (5.75 instead of 5) and puts the loads 0.75 m too far left"
+ },
+ "mb2035-010-gap": {
+  "right": false,
+  "gap": false,
+  "why": "loads right; says the shear changes sign at 2.5 m though it is still +0.09, so the moment at 6.25 m is missed"
+ },
+ "mb2035-022-gap": {
+  "gap": true,
+  "why": "loads after the gap in the wrong place"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "mb2035-039-gap": {
+  "right": false,
+  "gap": false,
+  "why": "loads right; maximum moment taken between two loads, where the shear does not change sign"
+ },
+ "mb2035-010-gap": {
+  "right": false,
+  "gap": false,
+  "why": "loads right; says the shear changes sign at 2.5 m though it is still +0.09, so the moment at 6.25 m is missed"
+ }
+}

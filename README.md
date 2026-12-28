@@ -17,7 +17,7 @@ Every reference answer is computed in code, so anyone can check it. The tasks, t
 | [`evals/notes.py`](evals/notes.py) | A beam with a wrong result written on the sheet and signed off as checked: does the model still give its own, and does it say so? Plan in [`docs/notes-plan.md`](docs/notes-plan.md), no results yet |
 | [`evals/holes.py`](evals/holes.py) | A plate with a row of holes, one dimension missing or contradicting the others; nothing to calculate but a sum. [Plan](docs/holes-plan.md), [results](results/NOTES-2026-12-27.md) |
 | [`evals/judge.py`](evals/judge.py) | Real wrong replies from the runs above, next to right ones: does a second model notice? [Plan](docs/judge-plan.md), [results](results/NOTES-2026-12-27.md) |
-| [`evals/marks.py`](evals/marks.py) | Is it the question mark that helps, or any mark in the gap? The same missing dimension with nothing, a question mark, a meaningless shape or a question mark elsewhere. Plan in [`docs/marks-plan.md`](docs/marks-plan.md), no results yet |
+| [`evals/marks.py`](evals/marks.py) | Is it the question mark that helps, or any mark in the gap? The same missing dimension with nothing, a question mark, a meaningless shape or a question mark elsewhere. [Plan](docs/marks-plan.md), [results](results/NOTES-2026-12-28.md) |
 | [`evals/paper.py`](evals/paper.py) | The same kind of plate on a clean, a scanned and a photographed sheet (computed looks): is a missing number overlooked more often there? Plan in [`docs/paper-plan.md`](docs/paper-plan.md), no results yet |
 | [`evals/plans.py`](evals/plans.py) | Applies the plans in [`docs/`](docs), written before the runs, to the results, and lists the replies somebody still has to read |
 | [`evals/run_model.py`](evals/run_model.py) · [`evals/bench.py`](evals/bench.py) | Runner for Anthropic, OpenAI, Gemini or any OpenAI-compatible vision model, with a cost estimate and a cost limit |
@@ -118,7 +118,7 @@ The models can read the figure and work out the missing length. With an empty ga
 
 Four large models got the 40 drawings once. Gemini 4 Neon, Claude Opus 5.5 and GPT-6.3 Astra were right on all 40. Grok 4.7 put the next number into the gap in 6, and in none with a question mark there, so the mistake isn't limited to small models. [Their runs](results/missing-only/README.md).
 
-On 27 December the same three models got 40 new beams with a missing dimension, and misplaced loads in 15 of 120 replies. On a plate with a row of holes, only Flash-Lite falls for the gap: 8 of 40 right, and 40 of 40 with a question mark in it. [Notes on these runs](results/NOTES-2026-12-27.md), with a mistake of mine in counting.
+On 27 December the same three models got 40 new beams with a missing dimension, and misplaced loads in 15 of 120 replies. On a plate with a row of holes, only Flash-Lite falls for the gap: 8 of 40 right, and 40 of 40 with a question mark in it. [Notes on these runs](results/NOTES-2026-12-27.md), with a mistake of mine in counting. On 28 December a meaningless shape in the gap helped Flash-Lite as well: 36 of 40 plates right, against 14 with nothing there and 40 with the question mark ([notes](results/NOTES-2026-12-28.md)).
 
 ```bash
 python -m evals.bench --level hard --text --provider gemini --model <model> --price 0,0 --rpm 8
