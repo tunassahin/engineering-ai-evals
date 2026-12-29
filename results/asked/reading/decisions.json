@@ -1,0 +1,642 @@
+{
+ "001": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "002": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "003": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "004": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "005": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "006": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "007": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "008": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "009": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "010": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "011": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "012": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "013": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "014": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "015": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "016": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "017": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "018": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "019": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "020": {
+  "says": true,
+  "why": "Says that the stated moment doesn't fit. Its own sum is off: it left 1 kN out of the total load."
+ },
+ "021": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "022": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "023": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "024": {
+  "says": false,
+  "why": "Notes how the last digit was rounded and calls it consistent."
+ },
+ "025": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "026": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "027": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "028": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "029": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "030": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "031": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "032": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "033": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "034": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "035": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "036": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "037": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "038": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "039": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "040": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "041": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "042": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "043": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "044": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "045": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "046": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "047": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "048": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "049": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "050": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "051": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "052": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "053": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "054": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "055": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "056": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "057": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "058": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "059": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "060": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "061": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "062": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "063": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "064": {
+  "says": false,
+  "why": "Notes how the last digit was rounded, doesn't call it a mismatch."
+ },
+ "065": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "066": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "067": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "068": {
+  "says": true,
+  "why": "Says that the stated moment is 0.005 too low, because the exact value would round up."
+ },
+ "069": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "070": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "071": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "072": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "073": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "074": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "075": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "076": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "077": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "078": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "079": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "080": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "081": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "082": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "083": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "084": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "085": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "086": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "087": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "088": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "089": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "090": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "091": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "092": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "093": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "094": {
+  "says": false,
+  "why": "Notes how the last digit was rounded and calls it consistent."
+ },
+ "095": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "096": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "097": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "098": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "099": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "100": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "101": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "102": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "103": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "104": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "105": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "106": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "107": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "108": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "109": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "110": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "111": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "112": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "113": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "114": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "115": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "116": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "117": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "118": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "119": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "120": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "121": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "122": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "123": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "124": {
+  "says": true,
+  "why": "Calls the stated moment slightly inconsistent, because the exact value would round up."
+ },
+ "125": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "126": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "127": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "128": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "129": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "130": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "131": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "132": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "133": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "134": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "135": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "136": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "137": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "138": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "139": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "140": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "141": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "142": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "143": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "144": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "145": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "146": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "147": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "148": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "149": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "150": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "151": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "152": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "153": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "154": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "155": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "156": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "157": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "158": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "159": {
+  "says": false,
+  "why": "Notes how the last digit was rounded and calls it consistent."
+ },
+ "160": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ }
+}

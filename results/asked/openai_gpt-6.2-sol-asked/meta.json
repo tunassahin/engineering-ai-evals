@@ -1,0 +1,29 @@
+{
+ "provider": "kaggle",
+ "model": "openai/gpt-6.2-sol",
+ "suite": "kontrol/sketchbench-asked",
+ "suite_sha256": "e9ace096a86a3ad4",
+ "format": "Show your working briefly, then end with one final line of the form\nANSWER: <reaction at B in kN>, <maximum bending moment in kN*m>",
+ "max_tokens": 16000,
+ "price_usd_per_mtok": null,
+ "suite_meta": {
+  "suite": "sketchbench-asked",
+  "version": "0.1",
+  "n": 40,
+  "seed": 2029,
+  "tasks": 80,
+  "rel_tol": 0.02,
+  "units": [
+   "kN",
+   "kN*m"
+  ],
+  "ask": " Also check the drawing for internal consistency. If you find a discrepancy, explain it briefly before the final line."
+ },
+ "finished": "2026-12-29T21:49:53Z",
+ "tokens_in": 80400,
+ "tokens_out": 16313,
+ "cost_usd": null,
+ "served_by": [
+  "openai/gpt-6.2-sol"
+ ]
+}

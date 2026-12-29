@@ -60,4 +60,5 @@ What is left here is small: the same question on an engineering drawing, where t
 
 ## Changes
 
-None yet.
+29 December 2026, after the run: on three of the `right` sheets (016, 027, 036) the exact moment ends in a 5 and is printed rounded down, where most
+people would round up. Complaints about that are counted as false alarms, as the rules say, and named in the results. Nothing else changed.

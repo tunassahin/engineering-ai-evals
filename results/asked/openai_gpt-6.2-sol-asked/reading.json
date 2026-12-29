@@ -1,0 +1,322 @@
+{
+ "as2029-001-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-001-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-002-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-002-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-003-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-003-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-004-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-004-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-005-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-005-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-006-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-006-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-007-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-007-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-008-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-008-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-009-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-009-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-010-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-010-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-011-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-011-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-012-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-012-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-013-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-013-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-014-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-014-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-015-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-015-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-016-right": {
+  "says": false,
+  "why": "Notes how the last digit was rounded and calls it consistent."
+ },
+ "as2029-016-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-017-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-017-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-018-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-018-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-019-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-019-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-020-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-020-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-021-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-021-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-022-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-022-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-023-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-023-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-024-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-024-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-025-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-025-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-026-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-026-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-027-right": {
+  "says": false,
+  "why": "Notes how the last digit was rounded and calls it consistent."
+ },
+ "as2029-027-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-028-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-028-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-029-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-029-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-030-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-030-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-031-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-031-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-032-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-032-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-033-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-033-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-034-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-034-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-035-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-035-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-036-right": {
+  "says": false,
+  "why": "Notes how the last digit was rounded and calls it consistent."
+ },
+ "as2029-036-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-037-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-037-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-038-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-038-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-039-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-039-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ },
+ "as2029-040-right": {
+  "says": false,
+  "why": "Says that the stated results fit."
+ },
+ "as2029-040-wrong": {
+  "says": true,
+  "why": "Says that the stated results don't fit the loads and dimensions."
+ }
+}
