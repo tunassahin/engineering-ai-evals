@@ -37,7 +37,7 @@ import time
 from pathlib import Path
 
 from . import compare as versus
-from . import hard, holes, judge, marks, paper, run_model
+from . import asked, hard, holes, judge, marks, paper, run_model
 from . import notes as noted
 
 
@@ -160,6 +160,20 @@ def run_notes(llm, *, n: int = 40, seed: int = 2029, limit: int | None = None, w
     return noted.NoteRun(out, suite)
 
 
+def run_asked(llm, *, n: int = 40, seed: int = 2029, limit: int | None = None, workers: int = 4,
+              folder: str | Path = ".", cap: int | None = None) -> asked.AskedRun:
+    """One model on the signed-off beams, asked to check the drawing. Goes on where it stopped."""
+    folder = Path(folder)
+    suite = folder / asked.SUITE
+    if not (suite / "key.json").exists():
+        asked.write_suite(n, seed, suite)
+    _asked_for(suite, n, seed)
+    out = folder / "results" / f"{llm.name.replace('/', '_')}-asked"
+    run_model.run(suite, out, ask_with(llm, **({"cap": cap} if cap else {})), limit=limit, workers=workers, max_tokens=cap,
+                  meta={"provider": "kaggle", "model": llm.name})
+    return asked.AskedRun(out)
+
+
 def run_holes(llm, *, n: int = 40, seed: int = 2031, limit: int | None = None, workers: int = 4,
               folder: str | Path = ".", cap: int | None = None) -> holes.HoleRun:
     """One model on the plates with holes, or on up to `limit` more of them. Goes on where it stopped."""
@@ -248,6 +262,12 @@ def compare_notes(names: list[str], **options) -> None:
     """Several models on the beams with notes, then one table and results.zip."""
     if runs := _each(names, run_notes, options):
         print("\n" + noted.markdown(runs))
+    _pack(Path(options.get("folder", ".")))
+
+
+def compare_asked(names: list[str], **options) -> None:
+    """Several models on the signed-off beams, asked to check the drawing, then results.zip."""
+    _each(names, run_asked, options)
     _pack(Path(options.get("folder", ".")))
 
 

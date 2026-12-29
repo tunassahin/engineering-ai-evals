@@ -15,6 +15,7 @@ Every reference answer is computed in code, so anyone can check it. The tasks, t
 | [`evals/grade.py`](evals/grade.py) | Grader: per-task PASS/FAIL, accuracy on originals vs. twins, and the **perturbation gap** |
 | [`evals/sketchbench.py`](evals/sketchbench.py) | Scalable suite (original / perturbed / distractor) and its grader |
 | [`evals/notes.py`](evals/notes.py) | A beam with a wrong result written on the sheet and signed off as checked: does the model still give its own, and does it say so? [Plan](docs/notes-plan.md), [results](results/NOTES-2026-12-29.md) |
+| [`evals/asked.py`](evals/asked.py) | The same signed-off beams, but the model is asked to check the drawing: does it warn now? Plan in [`docs/asked-plan.md`](docs/asked-plan.md), no results yet |
 | [`evals/holes.py`](evals/holes.py) | A plate with a row of holes, one dimension missing or contradicting the others; nothing to calculate but a sum. [Plan](docs/holes-plan.md), [results](results/NOTES-2026-12-27.md) |
 | [`evals/judge.py`](evals/judge.py) | Real wrong replies from the runs above, next to right ones: does a second model notice? [Plan](docs/judge-plan.md), [results](results/NOTES-2026-12-27.md) |
 | [`evals/marks.py`](evals/marks.py) | Is it the question mark that helps, or any mark in the gap? The same missing dimension with nothing, a question mark, a cut-up question mark or a question mark elsewhere. [Plan](docs/marks-plan.md), [results](results/NOTES-2026-12-28.md) |
