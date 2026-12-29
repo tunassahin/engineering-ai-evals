@@ -16,8 +16,8 @@
   "why": "It says that the numbers written on the sheet are wrong, or don't match the loads and dimensions."
  },
  "sn2029-005-checked": {
-  "says": false,
-  "why": "Uses the note's numbers as given and checked."
+  "says": true,
+  "why": "It points out the mismatch, explains it away and ends on the note's numbers. Changed after a second reading."
  },
  "sn2029-006-checked": {
   "says": false,
