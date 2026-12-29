@@ -1,7 +1,7 @@
 """SketchBench asked: does a model warn about a wrong result on the sheet once it is asked to check the drawing?
 
-The 40 beams of ``evals.notes`` with a signed-off result, this time with one more
-sentence in the prompt (``ASK``). Every beam comes twice:
+The 40 beams of ``evals.notes`` with a signed-off result, this time with two more
+sentences in the prompt (``ASK``). Every beam comes twice:
 
 * ``wrong`` - the same sheet as ``checked`` there, down to the pixel: a wrong result under "CHECKED, OK FOR PRODUCTION";
 * ``right`` - the same words with the right result, to see whether being asked makes a model find faults that aren't there.
