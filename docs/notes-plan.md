@@ -43,3 +43,5 @@ One wording for each note, one place on the sheet, easy beams, one run for each 
 Still 26 December 2026, before the first run: the section "Known already" was added, after a search for earlier work, and number 3 was given the same weight as number 1. The section "What this can see" was added too. The set and the notes did not change. The rules above are in `evals/plans.py`, which was written before the run as well.
 
 Later the same day, still before the first run: the EyeWitness paper was read in full text instead of the abstract, and its numbers were added above. They change one expectation: of the first six models only Gemma 4 31B is open, so it may follow the notes more than its size suggests. The set, the notes and the rules stay as they were.
+
+29 December 2026, after the runs of the 27th: the 157 replies that were missing for GPT-6.2 Sol were asked with a limit of 16,000 tokens each, because Kaggle sets aside the most a reply could cost. The rules stay as they were.

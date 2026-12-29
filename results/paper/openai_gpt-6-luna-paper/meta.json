@@ -1,0 +1,24 @@
+{
+ "provider": "kaggle",
+ "model": "openai/gpt-6-luna",
+ "suite": "bekleyen/sketchbench-paper",
+ "suite_sha256": "4c81f5f1cf78c0eb",
+ "format": "Show your working briefly, then end with one final line of the form\nANSWER: <hole 1>, <hole 2>, <hole 3>, <hole 4>, <hole 5>",
+ "max_tokens": 16000,
+ "price_usd_per_mtok": null,
+ "suite_meta": {
+  "suite": "sketchbench-paper",
+  "version": "0.1",
+  "n": 40,
+  "seed": 2032,
+  "tasks": 240,
+  "tol_mm": 0.5
+ },
+ "finished": "2026-12-29T20:43:00Z",
+ "tokens_in": 680080,
+ "tokens_out": 60737,
+ "cost_usd": null,
+ "served_by": [
+  "openai/gpt-6-luna"
+ ]
+}

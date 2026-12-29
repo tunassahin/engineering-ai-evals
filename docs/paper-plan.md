@@ -47,4 +47,4 @@ With all numbers there hardly any loss, because the numbers are large and the sh
 
 ## Changes
 
-None yet.
+29 December 2026, decided before the run and written down here after it: GPT-6 Luna got a limit of 16,000 tokens a reply, because Kaggle sets aside the most a reply could cost. Nothing else changed.
